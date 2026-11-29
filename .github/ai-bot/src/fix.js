@@ -7,7 +7,8 @@ import { promisify } from 'node:util';
 import { resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { config, number, fingerprint, aiIdentity, SafeError, messages } from './core.js';
+import { config, number, fingerprint, aiIdentity, isSecurityAuditRequest, SafeError, messages } from './core.js';
+import {findSecurityIssueReport,publishSecurityIssueReport} from './report-pr.js';
 import { GitHub, botOwned, comments } from './github.js';
 import { collectFiles, issueTarget } from './main.js';
 import { tokyo, agent, command } from './providers.js';
@@ -33,15 +34,22 @@ async function json(file, limit=1000000) {
 }
 async function save(file,data) { await mkdir('.work',{recursive:true});await writeFile(file,JSON.stringify(data),{mode:0o600}); }
 async function summary(text,env) { if(env.GITHUB_STEP_SUMMARY)await appendFile(env.GITHUB_STEP_SUMMARY,`${text}\n\n`); }
-const generationCode=code=>['AUTH','LIMIT','NETWORK','RUNTIME','CONFIG','OUTPUT','INTERNAL'].includes(code)?code:'OUTPUT';
-function generationFailure(code){const error=new SafeError(generationCode(code));error.phase='generation';return error;}
+const generationCode=code=>['AUTH','LIMIT','NETWORK','REQUEST','INPUT_LIMIT','RUNTIME','CONFIG','OUTPUT','INTERNAL'].includes(code)?code:'OUTPUT';
+function generationFailure(code,diagnostic){const error=new SafeError(generationCode(code));error.phase='generation';if(typeof diagnostic==='string'&&/^(?:HTTP_[45]\d{2}|TIMEOUT|DNS|TLS|CONNECTION)$/.test(diagnostic))error.diagnostic=diagnostic;return error;}
 function safeReason(error) {
-  const text=error instanceof SafeError && error.validation ? validationFailure(error.validation) : reasons[error?.code] || messages[error?.code] || instructions;
+  let text=error instanceof SafeError && error.validation ? validationFailure(error.validation) : reasons[error?.code] || messages[error?.code] || instructions;
+  if(error instanceof SafeError&&error.phase==='generation'){
+    const detail={TIMEOUT:'AI APIからの応答待ちがタイムアウトしました。',DNS:'AI APIの名前解決（DNS）に失敗しました。',TLS:'AI APIの証明書検証（TLS）に失敗しました。',CONNECTION:'AI APIへの接続が拒否または切断されました。'}[error.diagnostic];
+    if(detail)text+='\n\n'+detail;
+    else if(/^HTTP_[45]\d{2}$/.test(error.diagnostic||''))text+=`\n\nAI APIがHTTP ${error.diagnostic.slice(5)}を返しました。`;
+    if(error.code==='NETWORK')text+='\n同じIssueに新しい /ai-fix コメントを送ると再実行できます。APIが処理済みの可能性があるため、自動で再送はしません。';
+  }
   return error instanceof SafeError && error.phase==='generation' ? `修正案の生成に失敗しました。構文チェック・テストは実行していません。\n\n${text}` : text;
 }
 function bundleValid(bundle,env) {
-  config(bundle.cfg);fixConfig(bundle.cfg);
+  config(bundle.cfg);if(!bundle.securityRequest||bundle.cfg.fix?.enabled===true)fixConfig(bundle.cfg);
   if(bundle.repo!==env.GITHUB_REPOSITORY || !Array.isArray(bundle.targets) || bundle.targets.length!==1 || bundle.targets[0].kind!=='issue' || !/^[a-f0-9]{40}$/.test(bundle.targets[0].sha) || !Array.isArray(bundle.context?.files))throw new SafeError('OUTPUT');
+  if(Boolean(bundle.securityRequest)!==isSecurityAuditRequest(bundle.targets[0]))throw new SafeError('OUTPUT');
   number(bundle.targets[0].number);
 }
 async function currentTarget(gh,n){return issueTarget(await gh.request(gh.path(`/issues/${number(n)}`)));}
@@ -58,11 +66,10 @@ export async function prepareFix(env=process.env,ghArg) {
   const event=workerEvent(env,await json(env.GITHUB_EVENT_PATH,2000000));
   cfg=chooseAI(cfg,event,env);
   if(env.GITHUB_EVENT_NAME==='issue_comment'&&event.issue?.pull_request)return prepareRepair(gh,event,env,cfg);
-  if(!cfg.fix?.enabled)return;
-  const settings=fixConfig(cfg);
+  const settings=cfg.fix?.enabled?fixConfig(cfg):{label:cfg.fix?.label||'ai-fix',enabled:false};
   cfg.referencePreviousPRs=referenceChoice(event,env,cfg);
   if(!['issues','workflow_dispatch','issue_comment'].includes(env.GITHUB_EVENT_NAME))throw new SafeError('ACCESS');
-  if(env.GITHUB_EVENT_NAME==='issues' && (event.action!=='labeled' || event.label?.name!==settings.label))return;
+  if(env.GITHUB_EVENT_NAME==='issues' && !((event.action==='labeled'&&event.label?.name===settings.label)||(event.action==='opened'&&cfg.securityAudit?.enabled&&isSecurityAuditRequest(event.issue))))return;
   if(env.GITHUB_EVENT_NAME==='issue_comment' && !isCommand(event,env,'/ai-fix'))return;
   const repo=await gh.request(gh.path());
   if(repo.private && env.ALLOW_PRIVATE_REPOSITORY!=='true')throw new SafeError('PRIVATE');
@@ -74,7 +81,10 @@ export async function prepareFix(env=process.env,ghArg) {
     : number(env.GITHUB_EVENT_NAME==='issues'?event.issue?.number:event.inputs?.number);
   const issue=await gh.request(gh.path(`/issues/${n}`));
   const target=issueTarget(issue);
-  if(env.GITHUB_EVENT_NAME==='issues' && !issue.labels.some(l=>l.name===settings.label))return;
+  const securityRequest=isSecurityAuditRequest(target);
+  if(!settings.enabled&&!securityRequest)return;
+  if(env.GITHUB_EVENT_NAME==='issues' && event.action==='labeled'&&!issue.labels.some(l=>l.name===settings.label))return;
+  if(env.GITHUB_EVENT_NAME==='issues' && event.action==='opened'&&!securityRequest)return;
   const existing=await currentProposal(gh,'fix',target,cfg.referencePreviousPRs,cfg);
   if(existing){
     const body=`${proposalLink(gh,existing.number)} が既にあります。追加のAI呼び出しやPR作成は行いません。`;
@@ -85,16 +95,18 @@ export async function prepareFix(env=process.env,ghArg) {
   const sha=ref.object?.sha;
   if(!/^[a-f0-9]{40}$/.test(sha))throw new SafeError('ACCESS');
   if(env.GITHUB_SHA && env.GITHUB_SHA!==sha)throw new SafeError('STALE');
-  const context=await collectFiles(gh,sha,cfg,[target]);
+  const preparedTarget={...target,sha,fingerprint:fingerprint(target,sha,cfg)};
+  if(securityRequest){const report=await findSecurityIssueReport(gh,preparedTarget,repo.default_branch);if(report){const body=`セキュリティ監査レポートは ${proposalLink(gh,report.number)} にあります。`;await post(gh,n,body,env.GITHUB_EVENT_NAME==='issue_comment'?event.comment.id:undefined);await summary(body,env);return;}}
+  const context=await collectFiles(gh,sha,cfg,[target],securityRequest);
   context.previousProposals=await previousProposals(gh,'fix',target,cfg);
-  const bundle={version:1,repo:gh.repo,branch:repo.default_branch,cfg,targets:[{...target,sha,fingerprint:fingerprint(target,sha,cfg)}],context};
+  const bundle={version:1,repo:gh.repo,branch:repo.default_branch,cfg,targets:[preparedTarget],context,...(securityRequest?{securityRequest:true}:{})};
   await save('.work/fix-bundle.json',bundle);
   if(env.GITHUB_OUTPUT)await appendFile(env.GITHUB_OUTPUT,`ready=true\nprovider=${cfg.aiMode==='all'?'all':cfg.provider}\nsha=${sha}\n`);
 }
 export async function generateFix(env=process.env,providers={tokyo,agent}) {
   const bundle=await json('.work/fix-bundle.json');bundleValid(bundle,env);
   try {
-    if(!bundle.context.files.some(f=>changeable(f.path,bundle))) {
+    if(!bundle.securityRequest&&!bundle.context.files.some(f=>changeable(f.path,bundle))) {
       await save('.work/fix-plan.json',{ok:true,plan:{confidence:'low',summary:'取得資料に変更可能な既存JavaScriptファイルがありません。includeの設定とIssueに関連するファイルを確認してください。',changes:[]}});return;
     }
     const input=fixPrompt(bundle);
@@ -102,9 +114,10 @@ export async function generateFix(env=process.env,providers={tokyo,agent}) {
     const cfg=bundle.cfg;
     const text=await runAI(cfg,input,env,providers,60000);
     const plan=parsePlan(text,bundle);
+    if(bundle.securityRequest&&bundle.cfg.fix?.enabled!==true&&plan.changes.length)throw new SafeError('OUTPUT');
     await save('.work/fix-plan.json',{ok:true,plan});
     if(plan.changes.length && env.GITHUB_OUTPUT)await appendFile(env.GITHUB_OUTPUT,'has-changes=true\n');
-  }catch(error){const failure=generationFailure(error instanceof SafeError?error.code:'INTERNAL');await save('.work/fix-plan.json',{ok:false,code:failure.code,reason:safeReason(failure)});}
+  }catch(error){const failure=generationFailure(error instanceof SafeError?error.code:'INTERNAL',error instanceof SafeError?error.diagnostic:undefined);await save('.work/fix-plan.json',{ok:false,code:failure.code,...(failure.diagnostic?{diagnostic:failure.diagnostic}:{}),reason:safeReason(failure)});}
 }
 export async function validateFix(env=process.env,{run=command,git=exec}={}) {
   const bundle=await json('.work/fix-bundle.json');bundleValid(bundle,env);
@@ -150,11 +163,11 @@ export async function publishFix(env=process.env,ghArg) {
   const event=workerEvent(env,await json(env.GITHUB_EVENT_PATH,2000000));
   const target=bundle.targets[0],n=number(target.number);
   if(bundle.repair)return publishRepair(gh,event,env,bundle,result,verdict);
-  const settings=fixConfig(bundle.cfg);
-  if(!settings.enabled)throw new SafeError('ACCESS');
+  const settings=bundle.cfg.fix?.enabled?fixConfig(bundle.cfg):{enabled:false};
+  if(!settings.enabled&&!bundle.securityRequest)throw new SafeError('ACCESS');
   if(event.repository?.full_name!==gh.repo)throw new SafeError('ACCESS');
   if(env.GITHUB_EVENT_NAME==='issues') {
-    if(event.action!=='labeled' || event.label?.name!==settings.label || number(event.issue?.number)!==n)throw new SafeError('ACCESS');
+    if(!((event.action==='labeled'&&event.label?.name===settings.label)||(event.action==='opened'&&bundle.securityRequest&&bundle.cfg.securityAudit?.enabled))||number(event.issue?.number)!==n)throw new SafeError('ACCESS');
   }else if(env.GITHUB_EVENT_NAME==='issue_comment'){
     if(number(event.issue?.number)!==n)throw new SafeError('ACCESS');
     await requireCommand(gh,event,env,'/ai-fix');
@@ -168,13 +181,29 @@ export async function publishFix(env=process.env,ghArg) {
   const runUrl=`https://github.com/${gh.repo}/actions/runs/${number(env.GITHUB_RUN_ID)}`;
   const footer=`\n\n[Actionsの実行結果](${runUrl})\n\n人間によるレビューが必要です。自動マージは専用ラベルと保護ルールを設定した場合だけ有効です。`;
   const failure=async(reason)=>{const body=`修正PRは作成していません。\n\n今回の設定 — ${aiIdentity(bundle.cfg)}\n\n${markdown(reason)}${footer}`;await post(gh,n,body,commandId);await summary(body,env);};
+  if(verdict.ok&&!settings.enabled)throw new SafeError('ACCESS');
+  if(bundle.securityRequest&&result.ok&&!verdict.ok){
+    const plan=parsePlan(result.plan,bundle);
+    if(!settings.enabled&&plan.changes.length)throw new SafeError('OUTPUT');
+    const recheck=async()=>{
+      if(env.GITHUB_EVENT_NAME==='issue_comment')await requireCommand(gh,event,env,'/ai-fix');
+      const freshRepo=await gh.request(gh.path()),role=await gh.request(gh.path(`/collaborators/${encodeURIComponent(env.GITHUB_ACTOR)}/permission`));
+      if(!['admin','maintain','write'].includes(role.permission)||(freshRepo.private&&env.ALLOW_PRIVATE_REPOSITORY!=='true'))throw new SafeError('ACCESS');
+      if(freshRepo.default_branch!==bundle.branch)throw new SafeError('STALE');
+      const current=await currentTarget(gh,n),ref=await gh.request(gh.path(`/git/ref/heads/${encodeURIComponent(bundle.branch)}`));
+      if(ref.object?.sha!==target.sha||fingerprint(current,target.sha,bundle.cfg)!==target.fingerprint||(env.GITHUB_EVENT_NAME==='issues'&&event.action==='labeled'&&!((await gh.request(gh.path(`/issues/${n}`))).labels||[]).some(label=>label.name===settings.label)))throw new SafeError('STALE');
+    };
+    await recheck();
+    await publishSecurityIssueReport({gh,bundle,plan,verdict,env,recheck,notify:async body=>{await post(gh,n,body+footer,commandId);await summary(body+footer,env);}});
+    return;
+  }
   if(!result.ok || !verdict.ok){
     let reason=verdict.reason || result.reason || instructions;
     if(result.ok){try{const proposal=parsePlan(result.plan,bundle);if(proposal.summary!==reason)reason+=`\n\nAIの調査結果:\n${proposal.summary}`;}catch{}}
     await failure(reason);
     // Abstaining is an expected outcome, not a test failure. Verify the empty plan again.
     if(result.ok && verdict.code==='NO_CHANGES' && parsePlan(result.plan,bundle).changes.length===0)return;
-    const error=!result.ok?generationFailure(result.code??verdict.code):new SafeError(verdict.code==='DEPENDENCIES'?'DEPENDENCIES':'VALIDATION');
+    const error=!result.ok?generationFailure(result.code??verdict.code,result.diagnostic):new SafeError(verdict.code==='DEPENDENCIES'?'DEPENDENCIES':'VALIDATION');
     if(result.ok && verdict.stage && Array.isArray(verdict.checks)){
       try{error.validation=validationResult(JSON.stringify({version:1,ok:false,stage:verdict.stage,checks:verdict.checks}),parsePlan(result.plan,bundle),settings.commands);}catch{}
     }
@@ -184,7 +213,7 @@ export async function publishFix(env=process.env,ghArg) {
   if(!plan.changes.length || verdict.hash!==planHash(plan) || verdict.sha!==target.sha || JSON.stringify(verdict.commands)!==JSON.stringify(settings.commands))throw new SafeError('OUTPUT');
   const ref=await gh.request(gh.path(`/git/ref/heads/${encodeURIComponent(repo.default_branch)}`));
   const issue=await gh.request(gh.path(`/issues/${n}`));
-  if(ref.object?.sha!==target.sha || fingerprint(issueTarget(issue),target.sha,bundle.cfg)!==target.fingerprint || (env.GITHUB_EVENT_NAME==='issues' && !issue.labels.some(l=>l.name===settings.label))) {
+  if(ref.object?.sha!==target.sha || fingerprint(issueTarget(issue),target.sha,bundle.cfg)!==target.fingerprint || (env.GITHUB_EVENT_NAME==='issues' && event.action==='labeled'&&!issue.labels.some(l=>l.name===settings.label))) {
     await failure(reasons.STALE);throw new SafeError('STALE');
   }
   const existing=await currentProposal(gh,'fix',target,bundle.cfg.referencePreviousPRs,bundle.cfg);

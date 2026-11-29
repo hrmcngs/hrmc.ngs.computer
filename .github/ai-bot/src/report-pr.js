@@ -6,7 +6,33 @@ import {requireCommand} from './commands.js';
 import {markdown} from './markdown.js';
 import {createLinkedProposal,proposalLink} from './proposals.js';
 import {currentProposal,previousLinks,revisionMarker,referenceMarker} from './proposal-state.js';
+import {literal} from './fix-core.js';
 const marker=n=>`<!-- ai-report:issue:${number(n)} -->`;
+const securityPrefix=n=>`<!-- ai-security-issue:${number(n)} -->`;
+const securityMarker=target=>`${securityPrefix(target.number)}\n<!-- ai-security-request:${target.fingerprint}:${target.sha} -->\n`;
+export async function findSecurityIssueReport(gh,target,branch){
+  return(await gh.list(gh.path('/pulls?state=open'))).find(pr=>botOwned(pr)&&pr.body?.startsWith(securityMarker(target))&&pr.head?.repo?.full_name===gh.repo&&pr.base?.repo?.full_name===gh.repo&&pr.base.ref===branch&&new RegExp(`^ai-security/issue-${number(target.number)}-[a-f0-9]{12}-[1-9]\\d*$`).test(pr.head.ref||''));
+}
+export async function publishSecurityIssueReport({gh,bundle,plan,verdict,env,notify,recheck}){
+  const target=bundle.targets[0],n=number(target.number),path=`reports/ai/security-issue-${n}.md`;
+  if(!/^[a-f0-9]{64}$/.test(target.fingerprint)||!/^[a-f0-9]{40}$/.test(target.sha))throw new SafeError('OUTPUT');
+  const existing=await findSecurityIssueReport(gh,target,bundle.branch);
+  if(existing){await recheck();await notify(`セキュリティ監査レポートは ${proposalLink(gh,existing.number)} にあります。`);return;}
+  const tree=await gh.request(gh.path(`/git/trees/${target.sha}?recursive=1`));
+  if(tree.truncated||!Array.isArray(tree.tree))throw new SafeError('OUTPUT');
+  for(const parent of ['reports','reports/ai']){const entry=tree.tree.find(row=>row.path===parent);if(entry&&(entry.type!=='tree'||entry.mode!=='040000'))throw new SafeError('OUTPUT');}
+  const entry=tree.tree.find(row=>row.path===path);
+  if(entry){
+    if(entry.type!=='blob'||entry.mode!=='100644'||!/^[a-f0-9]{40}$/.test(entry.sha)||entry.size>100000)throw new SafeError('OUTPUT');
+    const blob=await gh.request(gh.path(`/git/blobs/${entry.sha}`));
+    if(blob.encoding!=='base64'||typeof blob.content!=='string'||!Buffer.from(blob.content,'base64').toString('utf8').startsWith(securityPrefix(n)+'\n'))throw new SafeError('OUTPUT');
+  }
+  const outcome=verdict.code==='NO_CHANGES'?'コード修正・テストは行っていません。':'修正案の検証が成功していないため、修正コードを含めていません。';
+  const text=markdown(cleanOutput(plan.summary));
+  const content=`${securityPrefix(n)}\n# Issue #${n} のセキュリティ監査\n\n${aiIdentity(bundle.cfg)}\n\n対象SHA: ${target.sha}\n\n${outcome}\n\n${text}\n\n検証結果:\n${literal(cleanOutput(JSON.stringify({code:verdict.code,stage:verdict.stage,checks:verdict.checks})))}\n\n取得資料:\n${literal(bundle.context.files.map(file=>file.path).join('\n'))}\n省略: ${bundle.context.omittedFiles||0}ファイル\n\n同梱スキルの指針を使う限定的な静的調査です。独立した脆弱性再現や完全なスキル実行ではなく、人間による確認が必要です。\n`;
+  await recheck();
+  await createLinkedProposal(gh,{kind:'security',issue:n,runId:env.GITHUB_RUN_ID,sha:target.sha,id:target.fingerprint,base:bundle.branch,title:`docs: security audit for issue #${n}`,body:`${securityMarker(target)}Refs #${n}\n\n${aiIdentity(bundle.cfg)}\n\nIssueで依頼されたセキュリティ調査をレポートにまとめました。${outcome}\n\n${text}\n\n人間による確認が必要です。自動マージは行いません。`,files:[{path,content}],notify:async pr=>notify(`セキュリティ監査レポートを ${proposalLink(gh,pr.number)} に作成しました。${outcome}`)});
+}
 export const openReport=(gh,issue,reference,cfg)=>currentProposal(gh,'report',issue,reference,cfg);
 export function reportFile(bundle,text){
   const target=bundle.targets[0],n=number(target.number);

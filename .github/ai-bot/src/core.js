@@ -12,6 +12,8 @@ export const messages = {
   NOTIFY: 'PRは作成済みですがIssueへの返信に失敗しました。再実行すると既存PRへのリンクを返信します。',
   AUTH: 'AIの認証に失敗しました。キーの有効期限・設定を確認し、更新後に新しく実行してください。',
   LIMIT: 'AIの利用上限またはレート制限に達しました。利用枠を確認してください。',
+  REQUEST: 'AI APIがリクエストを拒否しました。送信形式・入力条件がAPIの仕様に合うか確認が必要です。同じ内容の再送はしていません。',
+  INPUT_LIMIT: 'AI APIが入力サイズの超過を通知しました。取得ファイル数・文章量を減らして、新しい /ai-fix コメントで実行してください。',
   NETWORK: 'AIとの通信に失敗しました。時間をおいて手動で再実行してください。',
   OUTPUT: 'AIから有効な調査結果を取得できませんでした。',
   CONFIG: 'Botの設定または入力が不正です。READMEを確認してください。',
@@ -39,7 +41,14 @@ export function config(raw) {
   if(raw.referencePreviousPRs!==undefined&&typeof raw.referencePreviousPRs!=='boolean')throw new SafeError('CONFIG');
   if(raw.autoReview!==undefined&&(!raw.autoReview||typeof raw.autoReview!=='object'||Array.isArray(raw.autoReview)||typeof raw.autoReview.enabled!=='boolean'))throw new SafeError('CONFIG');
   if(raw.securityAudit!==undefined&&(!raw.securityAudit||typeof raw.securityAudit!=='object'||Array.isArray(raw.securityAudit)||typeof raw.securityAudit.enabled!=='boolean'))throw new SafeError('CONFIG');
+  if(raw.securityAudit?.include!==undefined&&(!Array.isArray(raw.securityAudit.include)||raw.securityAudit.include.length>30||raw.securityAudit.include.some(p=>typeof p!=='string'||!/^[\w./-]+$/.test(p)||p.startsWith('/')||p.split('/').some((part,i)=>part==='..'||(part.startsWith('.')&&!(i===0&&part==='.github'&&/^\.github\/(?:ai-bot\/src|workflows)\//.test(p)))))))throw new SafeError('CONFIG');
   return raw;
+}
+export function isSecurityAuditRequest(target){
+  const title=String(target?.title||'').trim(),body=String(target?.body||'');
+  return /^(?:セキュリティ(?:ー)?(?:の)?監査|security audit)$/iu.test(title)
+    ||/セキュリティ(?:ー)?[^\n]{0,24}(?:監査|調査|診断|レビュー)(?:を)?(?:実行|して|し直|お願い|行って)/iu.test(title+'\n'+body)
+    ||/\b(?:run|perform|conduct|do)\b[^\n]{0,60}\bsecurity\s+(?:audit|review)\b/iu.test(title+'\n'+body);
 }
 export function number(value) {
   if (!/^[1-9]\d{0,14}$/.test(String(value))) throw new SafeError('CONFIG');
@@ -52,6 +61,12 @@ export function allowedPath(path, cfg) {
   if (!(/\.(?:[cm]?js|jsx)$/.test(path) || /(?:^|\/)(?:package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$/.test(path))) return false;
   return cfg.include.some(p => p.endsWith('/') ? path.startsWith(p) : path === p);
 }
+export function auditAllowedPath(path,cfg){
+  if(allowedPath(path,cfg))return true;
+  if(typeof path!=='string'||path.split('/').some((part,i)=>part==='..'||['node_modules','vendor','dist'].includes(part)||(part.startsWith('.')&&!(i===0&&part==='.github'&&/^\.github\/(?:ai-bot\/src|workflows)\//.test(path)))))return false;
+  if(/secret|credential|token|private.?key|\.min\./i.test(path)||!/\.(?:[cm]?js|ya?ml|sh)$/.test(path))return false;
+  return(cfg.securityAudit?.include||[]).some(p=>p.endsWith('/')?path.startsWith(p):path===p);
+}
 export function scrub(text, secrets = []) {
   let s = String(text);
   for (const secret of secrets.filter(x => typeof x === 'string' && x.length > 0)) {
@@ -62,7 +77,7 @@ export function scrub(text, secrets = []) {
     .replace(/((?:api[_-]?key|access[_-]?token|password|secret)\s*["']?\s*[:=]\s*["']?)[^\s"',;]{8,}/gi, '$1[REDACTED]');
 }
 export function fingerprint(target, sha, cfg) {
-  return createHash('sha256').update(JSON.stringify({ target, sha, provider: cfg.provider, aiMode:cfg.aiMode||'single', aiProviders:cfg.aiProviders||[], referencePreviousPRs: cfg.referencePreviousPRs??true, models: cfg.models, include: cfg.include, botFiles: cfg.fix?.botFiles ?? [], limits: [cfg.maxFiles,cfg.maxFileBytes,cfg.maxContextBytes] })).digest('hex');
+  return createHash('sha256').update(JSON.stringify({ target, sha, provider: cfg.provider, aiMode:cfg.aiMode||'single', aiProviders:cfg.aiProviders||[], referencePreviousPRs: cfg.referencePreviousPRs??true, models: cfg.models, include: cfg.include, botFiles: cfg.fix?.botFiles ?? [], ...(isSecurityAuditRequest(target)?{auditInclude:cfg.securityAudit?.include||[],auditPolicy:1}:{}), limits: [cfg.maxFiles,cfg.maxFileBytes,cfg.maxContextBytes] })).digest('hex');
 }
 export function prompt(bundle) {
   return `あなたはJavaScriptリポジトリの調査担当です。変更を実施せず、日本語で調査結果だけを回答してください。
