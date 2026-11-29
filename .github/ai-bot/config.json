@@ -1,7 +1,7 @@
 {
   "mode": "manual",
   "referencePreviousPRs": true,
-  "provider": "claude",
+  "provider": "tokyo",
   "models": {
     "claude": "sonnet",
     "codex": "gpt-5.4"
@@ -39,5 +39,11 @@
       "cli-smoke (codex)",
       "cli-smoke (broker)"
     ]
+  },
+  "autoReview": {
+    "enabled": true
+  },
+  "securityAudit": {
+    "enabled": true
   }
 }

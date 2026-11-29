@@ -1,5 +1,9 @@
 // Reviewed, locally bundled summaries; no remote skill loading or executable tools.
+<<<<<<< HEAD
 // Runtime update delivery smoke marker: run-46215290390.
+=======
+// Runtime update delivery smoke marker: run-46238153422.
+>>>>>>> 8af59306 (bot)
 // These are our own summaries, not a copy of the upstream skills or an affiliation.
 export const guidanceSources = Object.freeze([
   Object.freeze({repository:'mukul975/Anthropic-Cybersecurity-Skills',ref:'54a798831d2266a3ca61ce68a7acb80b81160d57',license:'Apache-2.0',paths:Object.freeze([
