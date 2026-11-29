@@ -4,11 +4,11 @@
   "avatar": "https://avatars.githubusercontent.com/u/78349683?v=4",
   "htmlUrl": "https://github.com/hrmcngs",
   "metrics": {
-    "commits": 2747,
-    "prs": 337,
+    "commits": 2756,
+    "prs": 338,
     "issues": 29,
     "reviews": 1,
-    "involved": 343,
+    "involved": 344,
     "repos": 28
   },
   "langs": [
@@ -26,7 +26,7 @@
     ],
     [
       "JSON",
-      781634
+      781119
     ],
     [
       "Swift",
@@ -1925,13 +1925,13 @@
       },
       {
         "date": "2026-11-29",
-        "count": 25,
+        "count": 35,
         "level": 1
       }
     ],
-    "total": 5046
+    "total": 5056
   },
   "season": "autumn",
   "weather": "clear",
-  "generatedAt": "2026-11-29T06:42:02.238Z"
+  "generatedAt": "2026-11-29T20:13:42.097Z"
 }
