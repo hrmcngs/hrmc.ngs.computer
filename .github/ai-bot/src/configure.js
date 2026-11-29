@@ -20,7 +20,7 @@ export function settings(raw,{provider,mode,scripts={},sourcePaths=[],autoReview
   next.autoMerge={...next.autoMerge,enabled:false};
   next.include=[...new Set([...next.include,...sourcePaths])];
   if(autoReview!==undefined){if(typeof autoReview!=='boolean')throw new Error('Invalid automatic review choice');next.autoReview={enabled:autoReview};}
-  if(securityAudit!==undefined){if(typeof securityAudit!=='boolean')throw new Error('Invalid security audit choice');next.securityAudit={enabled:securityAudit};}
+  if(securityAudit!==undefined){if(typeof securityAudit!=='boolean')throw new Error('Invalid security audit choice');next.securityAudit={...next.securityAudit,enabled:securityAudit};}
   config(next);
   return next;
 }

@@ -1,7 +1,7 @@
 import {readFile,appendFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {GitHub,botOwned} from './github.js';
-import {config,number,SafeError,messages} from './core.js';
+import {config,number,SafeError,messages,isSecurityAuditRequest} from './core.js';
 import {isCommand,requireCommand} from './commands.js';
 
 const updateOnly=(event,env,mode)=>mode==='investigate'&&env.GITHUB_EVENT_NAME==='workflow_dispatch'&&event.inputs?.operation==='update-only';
@@ -17,6 +17,7 @@ export async function selectTargets(gh,event,env,cfg,mode,onWarning){
   if(event.repository?.full_name!==gh.repo)throw new SafeError('ACCESS');
   if(updateOnly(event,env,mode))return [];
   const trigger=env.GITHUB_EVENT_NAME;
+  if(mode==='fix'&&trigger==='issues'&&event.action==='opened'&&(!cfg.securityAudit?.enabled||event.issue?.pull_request||!isSecurityAuditRequest(event.issue)))return [];
   if(mode==='investigate'&&trigger==='workflow_dispatch'&&event.inputs?.operation!==undefined&&!['investigate','update-only'].includes(event.inputs.operation))throw new SafeError('CONFIG');
   if(trigger==='issue_comment'&&!isCommand(event,env,mode==='fix'?'/ai-fix':'/ai-investigate',mode==='fix')
     &&!(mode==='investigate'&&isCommand(event,env,'/ai-report-pr')))return [];
@@ -33,6 +34,7 @@ export async function selectTargets(gh,event,env,cfg,mode,onWarning){
     return [{kind:event.issue?.pull_request?'pull':'issue',number:String(await requireCommand(gh,event,env,command,mode==='fix'))}];
   }
   if(trigger==='issues'){
+    if(mode==='fix'&&event.action==='opened')return[{kind:'issue',number:String(number(event.issue.number))}];
     const label=mode==='fix'?cfg.fix?.label:cfg.issueLabel;
     if(event.action!=='labeled'||event.label?.name!==label||event.issue?.pull_request||(mode==='investigate'&&cfg.mode!=='automatic')||(mode==='fix'&&!cfg.fix?.enabled))return [];
     return [{kind:'issue',number:String(number(event.issue.number))}];

@@ -44,7 +44,7 @@ export async function prepareSecurity(env=process.env,ghArg){
   const selected=chooseAI(cfg,{...event,inputs:{ai:'default'}},env);
   const targetSha=(await gh.request(gh.path(`/git/ref/heads/${encodeURIComponent(repo.default_branch)}`))).object?.sha;
   if(!sha(targetSha)||targetSha!==env.GITHUB_SHA)throw new SafeError('STALE');
-  const context=await collectFiles(gh,targetSha,selected,[]);
+  const context=await collectFiles(gh,targetSha,selected,[],true);
   if(!context.files.length){await summary(env,'監査できる資料がありません。includeを確認してください。');return;}
   const id=auditId(selected,context),existing=await existingAudit(gh,id,repo.default_branch);
   if(existing){await summary(env,`同じ資料の監査は ${proposalLink(gh,existing.number)} にあります。新しいAI呼び出し・PR作成は省略します。`);return;}

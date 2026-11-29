@@ -2,7 +2,7 @@ import {chooseAI,runAI,selectionMarker} from './ai-selection.js';
 import {workerEvent} from './bulk.js';
 import { readFile, writeFile, mkdir, appendFile, stat } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { config, number, allowedPath, scrub, fingerprint, prompt, cleanOutput, comment, SafeError, messages } from './core.js';
+import { config, number, allowedPath, auditAllowedPath, scrub, fingerprint, prompt, cleanOutput, comment, SafeError, messages } from './core.js';
 import { GitHub, comments, reportIssue, completed, botOwned, REPORT_MARKER } from './github.js';
 import { tokyo, agent } from './providers.js';
 import { isCommand, requireCommand, referenceChoice } from './commands.js';
@@ -26,12 +26,12 @@ function alertTarget(alert) {
     description: scrub(String(advisory.description || '')).slice(0,18000), severity: advisory.severity
   }, vulnerability: { package: vulnerability.package, vulnerable_version_range: vulnerability.vulnerable_version_range, first_patched_version: vulnerability.first_patched_version } };
 }
-export async function collectFiles(gh, sha, cfg, targets) {
+export async function collectFiles(gh, sha, cfg, targets,readOnlyAudit=false) {
   const tree = await gh.request(gh.path(`/git/trees/${sha}?recursive=1`));
   if (tree.truncated || !Array.isArray(tree.tree)) throw new SafeError('ACCESS');
   const priority = new Set(targets.map(t => t.dependency?.manifest_path).filter(Boolean));
-  const candidates = tree.tree.filter(f => f.type === 'blob' && f.mode === '100644' && f.size <= cfg.maxFileBytes && allowedPath(f.path,cfg))
-    .sort((a,b) => Number(priority.has(b.path))-Number(priority.has(a.path)) || a.path.localeCompare(b.path));
+  const candidates = tree.tree.filter(f => f.type === 'blob' && f.mode === '100644' && f.size <= cfg.maxFileBytes && (readOnlyAudit?auditAllowedPath(f.path,cfg):allowedPath(f.path,cfg)))
+    .sort((a,b) => Number(priority.has(b.path))-Number(priority.has(a.path)) || Number(allowedPath(b.path,cfg))-Number(allowedPath(a.path,cfg)) || a.path.localeCompare(b.path));
   const files = []; let used = 0;
   for (const f of candidates) {
     if (files.length >= cfg.maxFiles) break;

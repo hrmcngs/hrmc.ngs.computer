@@ -1,11 +1,12 @@
 import {providers,SafeError,cleanOutput,scrub} from './core.js';
 import {tokyo,agent} from './providers.js';
+import {commandText} from './commands.js';
 export const keyNames={tokyo:'TOKYO_AI_API_KEY',claude:'ANTHROPIC_API_KEY',codex:'OPENAI_API_KEY'};
 export function chooseAI(cfg,event,env){
   let choice='default';
   if(env.GITHUB_EVENT_NAME==='workflow_dispatch')choice=event.inputs?.ai||'default';
   if(env.GITHUB_EVENT_NAME==='issue_comment'){
-    const parts=String(event.comment?.body||'').trim().split(/\s+/),index=parts.indexOf('--ai');
+    const parts=commandText(event.comment?.body).split(/\s+/),index=parts.indexOf('--ai');
     if(index>=0)choice=parts[index+1];
   }
   if(!['default','all',...providers].includes(choice))throw new SafeError('CONFIG');

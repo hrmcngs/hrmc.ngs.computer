@@ -1,9 +1,20 @@
 import { number, SafeError } from './core.js';
 
+// A final standalone /ai-fix line may follow explanatory prose. Never execute
+// quoted/fenced commands or choose between several commands in one comment.
+export function commandText(body){
+  if(typeof body!=='string')return '';
+  const text=body.trim();
+  if(!/[\r\n]/.test(text))return text;
+  if(/```|~~~/.test(text))return '';
+  const lines=text.split(/\r?\n/),last=lines.pop().trim();
+  if(!/^\/ai-fix(?:\s|$)/.test(last)||lines.some(line=>/^\s*\//.test(line)))return '';
+  return last;
+}
 export function commandMatches(body,command){
-  if(typeof body!=='string')return false;
-  if(/[\r\n]/.test(body.trim()))return false;
-  const parts=body.trim().split(/\s+/);
+  const text=commandText(body);
+  if(!text)return false;
+  const parts=text.split(/\s+/);
   if(parts.shift()!==command)return false;
   let ai=false,reference=false;
   while(parts.length){
@@ -18,7 +29,7 @@ export function referenceChoice(event,env,cfg){
   const fallback=cfg.referencePreviousPRs??true;
   if(typeof fallback!=='boolean')throw new SafeError('CONFIG');
   if(env.GITHUB_EVENT_NAME==='issue_comment'){
-    const parts=event.comment?.body?.trim().split(/\s+/)||[];
+    const parts=commandText(event.comment?.body).split(/\s+/);
     const text=parts.filter((p,i)=>p!=='--ai'&&parts[i-1]!=='--ai').join(' ');
     if(['/ai-fix','/ai-report-pr'].some(command=>text===`${command} --reference`))return true;
     if(['/ai-fix','/ai-report-pr'].some(command=>text===`${command} --no-reference`))return false;
