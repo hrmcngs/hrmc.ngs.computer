@@ -235,7 +235,12 @@ function applyColor(el, color, varName = '--link-color') {
 // live取得は15秒キャッシュし、失敗時は保存済みの値へフォールバックする。
 const DL_CACHE_TTL = 15 * 1000;
 let generatedDownloads;
+let generatedDownloadsAt = 0;
 function getGeneratedDownloads() {
+  if (Date.now() - generatedDownloadsAt >= DL_CACHE_TTL) {
+    generatedDownloads = null;
+    generatedDownloadsAt = Date.now();
+  }
   return generatedDownloads ||= fetch('/charts/downloads.json', { cache: 'no-cache' })
     .then(r => r.ok ? r.json() : null)
     .then(d => d?.entries ?? {})
@@ -338,11 +343,6 @@ async function getDownloadStats(url) {
   const fallback = generated?.[url];
   const current = newestDownloadStats(cached, fallback);
   if (current) {
-    // ビルド時に公式APIまたはHTMLから取得済みなら、ブラウザからcfwidgetへ
-    // 再問い合わせしない。未登録slugの404を閲覧のたびに発生させないため。
-    if (fallback?.source === 'curseforge-api' || fallback?.source === 'curseforge-html') {
-      return current;
-    }
     // 15秒以内のライブ取得値があれば即表示する。
     if (cached && Date.now() - cached.t < DL_CACHE_TTL) return current;
     // キャッシュが古い場合は最新値を待ち、開いている画面にも反映する。

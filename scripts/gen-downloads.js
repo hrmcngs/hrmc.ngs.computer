@@ -183,7 +183,7 @@ async function fetchCount(url) {
   return null;
 }
 
-(async () => {
+async function main() {
   const content = JSON.parse(fs.readFileSync(CONTENT_PATH, 'utf8'));
   const stats = Array.isArray(content.stats) ? content.stats : [];
   let previousEntries = {};
@@ -236,7 +236,11 @@ async function fetchCount(url) {
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify(out, null, 2) + '\n');
   console.log(`\n✓ wrote ${path.relative(process.cwd(), OUT_PATH)} (${Object.keys(out.entries).length} entries)`);
-})().catch(e => {
+}
+
+module.exports = { fetchCount };
+
+if (require.main === module) main().catch(e => {
   console.error(e);
   process.exit(1);
 });

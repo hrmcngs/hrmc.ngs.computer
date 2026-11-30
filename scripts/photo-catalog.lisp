@@ -117,6 +117,28 @@
                            (when live '("X-Photo-Catalog: live")) '("")))
         (format out "~A~C~C" line #\Return #\Newline))) :external-format :utf-8) stream))
 
+(defvar *download-lock* (sb-thread:make-mutex :name "live downloads"))
+(defvar *download-body* nil)
+(defvar *download-refreshed-at* nil)
+
+(defun live-download-body ()
+  ;; Share one upstream refresh across all cards and browser tabs for 15 seconds.
+  (sb-thread:with-mutex (*download-lock*)
+    (when (or (null *download-refreshed-at*)
+              (>= (- (get-internal-real-time) *download-refreshed-at*)
+                  (* 15 internal-time-units-per-second)))
+      (setf *download-body*
+        (handler-case
+          (let ((text (uiop:run-program
+                        (list "node" (namestring (merge-pathnames "scripts/live-downloads.js" *photo-root*)))
+                        :output :string :error-output *error-output*)))
+            (read-json text)
+            text)
+          (error () (or *download-body*
+                        (uiop:read-file-string (merge-pathnames "charts/downloads.json" *photo-root*))))))
+      (setf *download-refreshed-at* (get-internal-real-time)))
+    (sb-ext:string-to-octets *download-body* :external-format :utf-8)))
+
 (defun handle-photo-request (socket)
   (unwind-protect
     (with-open-stream (stream (sb-bsd-sockets:socket-make-stream socket :input t :output t
@@ -134,6 +156,10 @@
             ((equal url "/photos/data.json")
              (let ((body (sb-ext:string-to-octets (json-text (photo-catalog)) :external-format :utf-8)))
                (send-headers stream "200 OK" "application/json; charset=utf-8" (length body) t)
+               (unless head (write-sequence body stream))))
+            ((equal url "/charts/downloads.json")
+             (let ((body (live-download-body)))
+               (send-headers stream "200 OK" "application/json; charset=utf-8" (length body))
                (unless head (write-sequence body stream))))
             (t (let ((file (local-file url)))
                  (if file
