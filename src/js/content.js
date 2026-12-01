@@ -329,45 +329,23 @@ function normalizeDownloadStats(value) {
   return null;
 }
 
-function newestDownloadStats(...values) {
-  const valid = values.map(normalizeDownloadStats).filter(Boolean);
-  if (!valid.length) return null;
-  const installs = valid.map(v => v.installs).filter(n => typeof n === 'number');
-  const icon = valid.map(v => v.icon).find(Boolean);
-  return {
-    count: Math.max(...valid.map(v => v.count)),
-    ...(installs.length ? { installs: Math.max(...installs) } : {}),
-    ...(icon ? { icon } : {}),
-  };
-}
-
 // キャッシュ込みで1リンクのダウンロード数・インストール数を返す
 async function getDownloadStats(url) {
   const cached = dlCacheGet(url);
   const generated = await getGeneratedDownloads();
-  const fallback = generated?.[url];
-  const current = newestDownloadStats(cached, fallback);
-  if (current) {
-    // 15秒以内のライブ取得値があれば即表示する。
-    if (cached && Date.now() - cached.t < DL_CACHE_TTL) return current;
-    // キャッシュが古い場合は最新値を待ち、開いている画面にも反映する。
-    try {
-      const newest = newestDownloadStats(current, await fetchOneDownload(url));
-      if (newest) {
-        dlCacheSet(url, newest);
-        return newest;
-      }
-    } catch (e) { /* 生成済みの値へフォールバック */ }
-    return current;
+  const fallback = normalizeDownloadStats(generated?.[url]);
+  if (cached && Date.now() - cached.t < DL_CACHE_TTL) {
+    return { ...normalizeDownloadStats(cached), fetchedAt: cached.t };
   }
   try {
     const live = normalizeDownloadStats(await fetchOneDownload(url));
     if (live) {
       dlCacheSet(url, live);
-      return live;
+      // 最新レスポンスをそのまま使う。過去の最大値でライブ値を上書きしない。
+      return { ...live, fetchedAt: Date.now() };
     }
-  } catch (e) { /* 取得失敗 */ }
-  return null;
+  } catch (e) { /* 取得失敗時だけ保存済みの値を表示する。 */ }
+  return fallback || normalizeDownloadStats(cached);
 }
 
 // ニキシー管1本ぶん（数字）またはカンマなどの区切りを作る
@@ -622,36 +600,45 @@ async function showDownloadCount(cardEl, links) {
   cardEl.appendChild(badge);
   enableNixieShuffleOnHover(cardEl, countEl);
 
+  let refreshing = false;
   async function refreshBadge() {
-    const results = (await Promise.all(links.map(getDownloadStats))).filter(Boolean);
-    if (!results.length) {
-      badge.hidden = true;
-      cardEl.classList.remove('is-nixie-clock');
-      return;
-    }
-    badge.hidden = false;
-    // 管が載るカードだけ、時計の筐体として見せる
-    cardEl.classList.add('is-nixie-clock');
-    const count = results.reduce((sum, stats) => sum + stats.count, 0);
-    const installs = results.map(stats => stats.installs).filter(n => typeof n === 'number');
-    // 管には桁区切りを入れず数字だけを並べる。読み上げ・ツールチップ側はカンマ付きで読みやすくする。
-    if (installs.length) {
-      const installCount = installs.reduce((a, b) => a + b, 0);
-      badge.title = `インストール数 ${installCount.toLocaleString('en-US')}`;
-      badge.setAttribute('aria-label', `インストール数 ${installCount.toLocaleString('en-US')}`);
-      labelEl.textContent = 'インストール：';
-      renderNixieCount(countEl, String(installCount));
-    } else {
-      badge.title = `ダウンロード数 合計 ${count.toLocaleString('en-US')}`;
-      badge.setAttribute('aria-label', `ダウンロード数 合計 ${count.toLocaleString('en-US')}`);
-      labelEl.textContent = 'ダウンロード：';
-      renderNixieCount(countEl, String(count));
-    }
-    fitWorkStat(badge);
+    if (refreshing) return;
+    refreshing = true;
+    try {
+      const results = (await Promise.all(links.map(getDownloadStats))).filter(Boolean);
+      if (!results.length) {
+        badge.hidden = true;
+        cardEl.classList.remove('is-nixie-clock');
+        return;
+      }
+      badge.hidden = false;
+      // 管が載るカードだけ、時計の筐体として見せる
+      cardEl.classList.add('is-nixie-clock');
+      const count = results.reduce((sum, stats) => sum + stats.count, 0);
+      const installs = results.map(stats => stats.installs).filter(n => typeof n === 'number');
+      // 管には桁区切りを入れず数字だけを並べる。読み上げ・ツールチップ側はカンマ付きで読みやすくする。
+      if (installs.length) {
+        const installCount = installs.reduce((a, b) => a + b, 0);
+        badge.title = `インストール数 ${installCount.toLocaleString('en-US')}`;
+        badge.setAttribute('aria-label', `インストール数 ${installCount.toLocaleString('en-US')}`);
+        labelEl.textContent = 'インストール：';
+        renderNixieCount(countEl, String(installCount));
+      } else {
+        badge.title = `ダウンロード数 合計 ${count.toLocaleString('en-US')}`;
+        badge.setAttribute('aria-label', `ダウンロード数 合計 ${count.toLocaleString('en-US')}`);
+        labelEl.textContent = 'ダウンロード：';
+        renderNixieCount(countEl, String(count));
+      }
+      const fetched = results.map(stats => stats.fetchedAt).filter(Number.isFinite);
+      if (fetched.length) {
+        badge.title += `（WEB取得 ${new Date(Math.min(...fetched)).toLocaleTimeString('ja-JP')}）`;
+      }
+      fitWorkStat(badge);
+    } finally { refreshing = false; }
   }
 
-  await refreshBadge();
   setInterval(refreshBadge, DL_CACHE_TTL);
+  await refreshBadge();
 }
 
 // URLだけでDL数を取得できる配布プラットフォームか判定する
