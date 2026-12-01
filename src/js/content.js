@@ -268,10 +268,13 @@ function dlCacheSet(url, stats) {
   catch (e) { /* localStorage 無効でも継続 */ }
 }
 
-async function fetchCfwidgetByPath(parts) {
-  const endpoint = `https://api.cfwidget.com/${parts.slice(0, 3).map(encodeURIComponent).join('/')}`;
+async function fetchCfwidgetByPath(parts, projectId) {
+  // cfwidget/CDN caches the bare URL for an hour. Share a fresh URL per polling window.
+  const projectPath = Number.isSafeInteger(projectId) && projectId > 0
+    ? String(projectId) : parts.slice(0, 3).map(encodeURIComponent).join('/');
+  const endpoint = `https://api.cfwidget.com/${projectPath}?refresh=${Math.floor(Date.now() / DL_CACHE_TTL)}`;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(endpoint);
+    const res = await fetch(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (res.ok) {
       const d = await res.json();
       return typeof d?.downloads?.total === 'number' ? d.downloads.total : null;
@@ -293,7 +296,9 @@ async function fetchOneDownload(url) {
   // CurseForge: URLだけから game/category/slug を取り出して取得
   if (host === 'curseforge.com') {
     if (parts.length >= 3) {
-      return fetchCfwidgetByPath(parts);
+      const generated = await getGeneratedDownloads();
+      const projectUrl = `https://curseforge.com/${parts.slice(0, 3).join('/')}`;
+      return fetchCfwidgetByPath(parts, generated[projectUrl]?.projectId);
     }
     return null;
   }

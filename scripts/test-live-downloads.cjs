@@ -23,15 +23,21 @@ const { liveDownloads } = require('./live-downloads');
     // Exercise the real browser cache and refresh path with a controlled clock.
     const code = fs.readFileSync('src/js/content.js', 'utf8');
     let now = 100000, requests = 0;
+    const upstreamCache = new Map();
     const context = vm.createContext({
-      Date: { now: () => now }, URL, setTimeout,
+      Date: { now: () => now }, URL, setTimeout, AbortSignal,
       localStorage: { getItem: () => null, setItem() {} },
       fetch: async endpoint => endpoint.startsWith('/charts/')
         ? { ok: true, json: async () => {
           requests++;
-          return { entries: { [url]: { count: requests * 100, source: 'curseforge-api' } } };
+          return { entries: { [url]: { count: requests * 100, source: 'curseforge-api', projectId: 961882 } } };
         } }
-        : { ok: true, json: async () => ({ downloads: { total: now === 100000 ? 101 : 201 } }) },
+        : { ok: true, json: async () => {
+          assert.equal(new URL(endpoint).pathname, '/961882');
+          // Model an upstream CDN that keeps each URL cached for an hour.
+          if (!upstreamCache.has(endpoint)) upstreamCache.set(endpoint, now === 100000 ? 101 : 201);
+          return { downloads: { total: upstreamCache.get(endpoint) } };
+        } },
     });
     vm.runInContext(code.slice(code.indexOf('const DL_CACHE_TTL'), code.indexOf('// ニキシー管1本')), context);
     const read = () => vm.runInContext(`getDownloadStats(${JSON.stringify(url)})`, context);
@@ -41,6 +47,7 @@ const { liveDownloads } = require('./live-downloads');
     now += 15001;
     assert.equal((await read()).count, 201); // Open pages read the next snapshot too.
     assert.equal(requests, 2);
+    assert.equal(upstreamCache.size, 2);
     console.log('PASS: live retrieval, offline fallback, browser polling and cache expiry');
   } finally { globalThis.fetch = originalFetch; }
 })().catch(error => { console.error(error); process.exitCode = 1; });

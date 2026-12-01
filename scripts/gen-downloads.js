@@ -37,8 +37,11 @@ async function curseforgeOfficial(slug) {
 }
 
 // ── CurseForge cfwidget API（指標がある mod 用） ──────────────
-async function cfwidget(game, category, slug) {
-  const endpoint = `https://api.cfwidget.com/${encodeURIComponent(game)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
+async function cfwidget(game, category, slug, projectId) {
+  const projectPath = Number.isSafeInteger(projectId) && projectId > 0
+    ? String(projectId)
+    : `${encodeURIComponent(game)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
+  const endpoint = `https://api.cfwidget.com/${projectPath}?refresh=${Math.floor(Date.now() / 15000)}`;
   for (let attempt = 0; attempt < 3; attempt++) {
     const r = await fetch(endpoint);
     if (r.ok) {
@@ -139,7 +142,7 @@ async function vscode(id) {
 }
 
 // ── URL から数を取得（複数戦略） ──────────────────────────────
-async function fetchCount(url) {
+async function fetchCount(url, saved = {}) {
   let u;
   try { u = new URL(url); } catch { return null; }
   const host  = u.hostname.replace(/^www\./, '').toLowerCase();
@@ -148,7 +151,7 @@ async function fetchCount(url) {
   // CurseForge: /<game>/<category>/<slug>  例) minecraft/mc-mods/foo, minecraft/data-packs/bar
   if (host === 'curseforge.com' && parts.length >= 3) {
     const [game, category, slug] = parts;
-    let n = null, source = null, projectId = null;
+    let n = null, source = null, projectId = saved.projectId ?? null;
     // ① 公式APIをslug検索（Project IDの手書き不要）
     try {
       const official = await curseforgeOfficial(slug);
@@ -164,7 +167,7 @@ async function fetchCount(url) {
     }
     // ③ ページ取得が拒否された場合だけcfwidgetへフォールバック
     if (n == null) {
-      try { n = await cfwidget(game, category, slug); if (n != null) source = 'cfwidget'; } catch (_) {}
+      try { n = await cfwidget(game, category, slug, projectId); if (n != null) source = 'cfwidget'; } catch (_) {}
     }
     return n != null ? { count: n, source, ...(projectId ? { projectId } : {}) } : null;
   }
@@ -197,7 +200,7 @@ async function main() {
     for (const url of s.links || []) {
       process.stdout.write(`→ ${title}: ${url} … `);
       let r = null;
-      try { r = await fetchCount(url); } catch (e) { console.log('err:', e.message); continue; }
+      try { r = await fetchCount(url, previousEntries[url]); } catch (e) { console.log('err:', e.message); continue; }
       if (r) {
         const previous = previousEntries[url] ?? {};
         const previousCount = previous.count;

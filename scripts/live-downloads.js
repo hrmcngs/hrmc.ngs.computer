@@ -13,7 +13,7 @@ async function liveDownloads() {
   const urls = [...new Set((content.stats || []).flatMap(stat => stat.links || []))];
   await Promise.all(urls.map(async url => {
     try {
-      const stats = await fetchCount(url);
+      const stats = await fetchCount(url, previous.entries[url]);
       if (stats) entries[url] = stats;
     } catch (_) { /* Keep the saved count when an upstream is unavailable. */ }
   }));
