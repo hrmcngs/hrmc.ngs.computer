@@ -324,6 +324,7 @@ function normalizeDownloadStats(value) {
       count: value.count,
       ...(typeof value.installs === 'number' ? { installs: value.installs } : {}),
       ...(typeof value.icon === 'string' ? { icon: value.icon } : {}),
+      ...(Number.isFinite(value.fetchedAt) ? { fetchedAt: value.fetchedAt } : {}),
     };
   }
   return null;
@@ -334,6 +335,11 @@ async function getDownloadStats(url) {
   const cached = dlCacheGet(url);
   const generated = await getGeneratedDownloads();
   const fallback = normalizeDownloadStats(generated?.[url]);
+  // ローカルサーバーが取得したライブ値をそのまま表示する。
+  // ブラウザから同じ配布元へ再問い合わせして別のキャッシュ値で上書きしない。
+  if (fallback?.fetchedAt && Date.now() - fallback.fetchedAt < DL_CACHE_TTL * 2) {
+    return fallback;
+  }
   if (cached && Date.now() - cached.t < DL_CACHE_TTL) {
     return { ...normalizeDownloadStats(cached), fetchedAt: cached.t };
   }

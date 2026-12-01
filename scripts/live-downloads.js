@@ -14,7 +14,7 @@ async function liveDownloads() {
   await Promise.all(urls.map(async url => {
     try {
       const stats = await fetchCount(url, previous.entries[url]);
-      if (stats) entries[url] = stats;
+      if (stats) entries[url] = { ...stats, fetchedAt: Date.now() };
     } catch (_) { /* Keep the saved count when an upstream is unavailable. */ }
   }));
   return { generated: new Date().toISOString(), entries };

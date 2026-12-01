@@ -58,6 +58,12 @@ const { liveDownloads } = require('./live-downloads');
     failLive = true;
     assert.equal((await read()).count, 400); // Fall back only when live retrieval fails.
     assert.equal(JSON.parse(storage.get(`dl:${url}`)).n, 50); // Failure must not refresh the live cache.
+    context.fetch = async endpoint => {
+      assert.ok(endpoint.startsWith('/charts/'), 'A server live response must not trigger another browser upstream fetch');
+      return { ok: true, json: async () => ({ entries: { [url]: { count: 42, fetchedAt: now } } }) };
+    };
+    vm.runInContext('generatedDownloads = null', context);
+    assert.equal((await read()).count, 42);
     console.log('PASS: live retrieval, offline fallback, browser polling and cache expiry');
   } finally { globalThis.fetch = originalFetch; }
 })().catch(error => { console.error(error); process.exitCode = 1; });
