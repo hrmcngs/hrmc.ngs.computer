@@ -4,7 +4,7 @@
   "avatar": "https://avatars.githubusercontent.com/u/78349683?v=4",
   "htmlUrl": "https://github.com/hrmcngs",
   "metrics": {
-    "commits": 2748,
+    "commits": 2740,
     "prs": 338,
     "issues": 29,
     "reviews": 1,
@@ -14,7 +14,7 @@
   "langs": [
     [
       "Java",
-      6665437
+      6837934
     ],
     [
       "JavaScript",
@@ -42,11 +42,11 @@
     ],
     [
       "Shell",
-      322024
+      331155
     ],
     [
       "Common Lisp",
-      269425
+      269769
     ],
     [
       "HTML",
@@ -74,7 +74,7 @@
     ],
     [
       "NewLisp",
-      5210
+      6518
     ],
     [
       "Rust",
@@ -103,41 +103,6 @@
   ],
   "contrib": {
     "days": [
-      {
-        "date": "2025-11-30",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-01",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-02",
-        "count": 2,
-        "level": 1
-      },
-      {
-        "date": "2025-12-03",
-        "count": 29,
-        "level": 1
-      },
-      {
-        "date": "2025-12-04",
-        "count": 10,
-        "level": 1
-      },
-      {
-        "date": "2025-12-05",
-        "count": 7,
-        "level": 1
-      },
-      {
-        "date": "2025-12-06",
-        "count": 4,
-        "level": 1
-      },
       {
         "date": "2025-12-07",
         "count": 6,
@@ -1957,11 +1922,16 @@
         "date": "2026-12-05",
         "count": 1,
         "level": 1
+      },
+      {
+        "date": "2026-12-06",
+        "count": 2,
+        "level": 1
       }
     ],
-    "total": 5069
+    "total": 5071
   },
   "season": "winter",
   "weather": "clear",
-  "generatedAt": "2026-12-05T20:09:42.662Z"
+  "generatedAt": "2026-12-06T06:48:51.311Z"
 }
