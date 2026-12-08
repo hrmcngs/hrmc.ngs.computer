@@ -4,7 +4,7 @@
   "avatar": "https://avatars.githubusercontent.com/u/78349683?v=4",
   "htmlUrl": "https://github.com/hrmcngs",
   "metrics": {
-    "commits": 2741,
+    "commits": 2736,
     "prs": 338,
     "issues": 29,
     "reviews": 1,
@@ -14,7 +14,7 @@
   "langs": [
     [
       "Java",
-      6893609
+      6953999
     ],
     [
       "JavaScript",
@@ -26,7 +26,7 @@
     ],
     [
       "JSON",
-      781116
+      781203
     ],
     [
       "Swift",
@@ -42,11 +42,11 @@
     ],
     [
       "Shell",
-      332532
+      332692
     ],
     [
       "Common Lisp",
-      271848
+      269769
     ],
     [
       "HTML",
@@ -69,12 +69,12 @@
       10995
     ],
     [
-      "Lua",
-      8382
+      "NewLisp",
+      9154
     ],
     [
-      "NewLisp",
-      6518
+      "Lua",
+      8382
     ],
     [
       "Rust",
@@ -1930,13 +1930,18 @@
       },
       {
         "date": "2026-12-07",
-        "count": 3,
+        "count": 7,
         "level": 1
+      },
+      {
+        "date": "2026-12-08",
+        "count": 0,
+        "level": 0
       }
     ],
-    "total": 5023
+    "total": 5027
   },
   "season": "winter",
   "weather": "clear",
-  "generatedAt": "2026-12-07T07:19:50.412Z"
+  "generatedAt": "2026-12-08T01:40:05.204Z"
 }
