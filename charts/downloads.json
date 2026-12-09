@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T23:22:33.073Z",
+  "generated": "2026-12-09T10:39:16.646Z",
   "entries": {
     "https://curseforge.com/minecraft/data-packs/rpg-ish-hp-display-datapack": {
       "count": 79,
@@ -12,7 +12,7 @@
       "projectId": 1544555
     },
     "https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons": {
-      "count": 6821,
+      "count": 6839,
       "source": "curseforge-api",
       "projectId": 961882
     },
@@ -39,7 +39,7 @@
       "projectId": 1564519
     },
     "https://curseforge.com/minecraft/mc-mods/gun-and-weapons": {
-      "count": 1717,
+      "count": 1720,
       "source": "curseforge-api",
       "projectId": 1620729
     }
