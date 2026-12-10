@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T10:39:16.646Z",
+  "generated": "2026-12-10T02:43:08.577Z",
   "entries": {
     "https://curseforge.com/minecraft/data-packs/rpg-ish-hp-display-datapack": {
       "count": 79,
@@ -12,12 +12,12 @@
       "projectId": 1544555
     },
     "https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons": {
-      "count": 6839,
+      "count": 6843,
       "source": "curseforge-api",
       "projectId": 961882
     },
     "https://curseforge.com/minecraft/mc-mods/extra-video-settings": {
-      "count": 1591,
+      "count": 1592,
       "source": "curseforge-api",
       "projectId": 1474041
     },
@@ -28,8 +28,8 @@
       "source": "vscode-marketplace"
     },
     "https://marketplace.visualstudio.com/items?itemName=hrmcngs.toritsu-ai": {
-      "count": 773,
-      "installs": 10,
+      "count": 775,
+      "installs": 11,
       "icon": "https://hrmcngs.gallerycdn.vsassets.io/extensions/hrmcngs/toritsu-ai/0.12.19/1791900190973/Microsoft.VisualStudio.Services.Icons.Default",
       "source": "vscode-marketplace"
     },
@@ -39,7 +39,7 @@
       "projectId": 1564519
     },
     "https://curseforge.com/minecraft/mc-mods/gun-and-weapons": {
-      "count": 1720,
+      "count": 1724,
       "source": "curseforge-api",
       "projectId": 1620729
     }
