@@ -26,7 +26,7 @@
     ],
     [
       "JSON",
-      781638
+      781121
     ],
     [
       "Swift",
@@ -1925,13 +1925,18 @@
       },
       {
         "date": "2026-12-13",
-        "count": 2,
+        "count": 18,
         "level": 1
+      },
+      {
+        "date": "2026-12-14",
+        "count": 0,
+        "level": 0
       }
     ],
-    "total": 5066
+    "total": 5056
   },
   "season": "winter",
   "weather": "clear",
-  "generatedAt": "2026-12-13T04:09:19.382Z"
+  "generatedAt": "2026-12-14T03:34:20.417Z"
 }
