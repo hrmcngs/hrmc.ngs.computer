@@ -1,23 +1,23 @@
 {
-  "generated": "2026-12-14T03:34:20.473Z",
+  "generated": "2026-12-15T09:51:56.811Z",
   "entries": {
     "https://curseforge.com/minecraft/data-packs/rpg-ish-hp-display-datapack": {
-      "count": 80,
+      "count": 83,
       "source": "curseforge-api",
       "projectId": 1492629
     },
     "https://curseforge.com/minecraft/mc-mods/rpgish-hpdisplay-mod": {
-      "count": 161,
+      "count": 166,
       "source": "curseforge-api",
       "projectId": 1544555
     },
     "https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons": {
-      "count": 6887,
+      "count": 6897,
       "source": "curseforge-api",
       "projectId": 961882
     },
     "https://curseforge.com/minecraft/mc-mods/extra-video-settings": {
-      "count": 1631,
+      "count": 1641,
       "source": "curseforge-api",
       "projectId": 1474041
     },
@@ -28,18 +28,18 @@
       "source": "vscode-marketplace"
     },
     "https://marketplace.visualstudio.com/items?itemName=hrmcngs.toritsu-ai": {
-      "count": 778,
+      "count": 779,
       "installs": 11,
       "icon": "https://hrmcngs.gallerycdn.vsassets.io/extensions/hrmcngs/toritsu-ai/0.12.19/1791900190973/Microsoft.VisualStudio.Services.Icons.Default",
       "source": "vscode-marketplace"
     },
     "https://curseforge.com/minecraft/mc-mods/arsenal-backpack": {
-      "count": 198,
+      "count": 199,
       "source": "curseforge-api",
       "projectId": 1564519
     },
     "https://curseforge.com/minecraft/mc-mods/gun-and-weapons": {
-      "count": 1751,
+      "count": 1758,
       "source": "curseforge-api",
       "projectId": 1620729
     }
