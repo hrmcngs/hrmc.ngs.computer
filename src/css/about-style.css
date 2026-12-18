@@ -195,8 +195,12 @@
     }
 
     .social-mark svg {
+      display: block;
       width: 1rem;
       height: 1rem;
+    }
+
+    .social-mark svg:not([fill]) {
       fill: currentColor;
     }
 
