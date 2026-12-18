@@ -61,15 +61,13 @@ Home／Photos のカラーテーマを開き、「この見た目のリンクを
 
 コピーしたリンクでは、端末や開いた時期が違っても同じ見た目になるよう、表示中の明暗と季節を固定します。受け取る人の端末設定に合わせたい場合は `appearance=system`、季節を自動更新したい場合は `palette=seasonal` にして `season` を省略してください。現在のページ・アンカー・その他のパラメータは維持します。
 
-### スター数の生成
+### スター数・高評価数の生成
 
-`node scripts/gen-stars.js`（または `sbcl --script scripts/gen-stars.lisp`）で `charts/stars.json` を更新します。SBCLとNode.js 20以上が必要です。Common Lispがリンク収集・URL正規化・重複除去・値の検証・取得失敗時の保存値引き継ぎを担当し、Node.jsは公開ページの取得を担当します。JSON処理はSEO生成と `scripts/json.lisp` を共用しています。
+`node scripts/gen-stars.js`（または `sbcl --script scripts/gen-stars.lisp`）で `charts/stars.json` を更新します。SBCLとNode.js 20以上が必要です。GitHubのスター数は公開ページから、CurseForgeの高評価数（`thumbsUpCount`）は公式APIから取得します。CurseForgeの取得には `CURSEFORGE_API_KEY` が必要です。取得失敗時は同じ指標の保存値だけを引き継ぎ、旧形式のFavorite数は高評価数として扱いません。
 
-GitHub Actionsで15分ごとに実行します。GitHubのスター数とCurseForgeのFavorite（お気に入り数）は、公開ページから取得します。CurseForge公式APIの `thumbsUpCount` は別の指標なので使用しません。アクセス拒否や解析失敗時は確認済みのお気に入り数だけを維持し、旧形式の高評価数は引き継ぎません。ページからの自動取得はCurseForge側のアクセス制限により失敗する場合があります。`CURSEFORGE_API_KEY` は引き続きダウンロード数の取得に使用します。ブラウザは生成済みの `charts/stars.json` だけを読み込みます。Lispは生成時のみ動くため、閲覧者側に追加の実行負荷はかかりません。
+GitHub Actionsの `update-charts.yml` が12時間ごとに取得し、変更があれば公開サイトを再デプロイします。ブラウザは生成済みの `charts/stars.json` を読み込みます。ローカル表示では `CURSEFORGE_API_KEY` を設定して `./serve.sh` を起動すると、公式APIから高評価数を15秒間隔で取得します。
 
-ローカル表示では `CURSEFORGE_API_KEY` を設定して `./serve.sh` を起動すると、CurseForge公式APIから高評価数（`thumbsUpCount`）を15秒間隔で取得して表示します。APIキーがない場合や取得に失敗した場合、CurseForgeの値は `—` と表示します。公開サイトはGitHub Pagesの静的配信のため、このライブ取得はローカル表示に限られます。
-
-検証: `sbcl --script scripts/test-gen-stars.lisp`、`sbcl --script scripts/test-build-seo.lisp`。
+検証: `node --test scripts/test-gen-stars.js`、`sbcl --script scripts/test-gen-stars.lisp`、`node scripts/test-live-stars.cjs`。
 
 ### 写真カタログとローカルサーバー
 

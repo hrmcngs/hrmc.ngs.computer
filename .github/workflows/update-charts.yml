@@ -35,6 +35,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install SBCL
+        run: sudo apt-get update && sudo apt-get install -y sbcl
+
       - name: Generate chart SVGs
         run: node scripts/gen-charts.js
         env:
@@ -42,6 +45,11 @@ jobs:
 
       - name: Generate download counts
         run: node scripts/gen-downloads.js
+        env:
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+
+      - name: Generate star and high rating counts
+        run: node scripts/gen-stars.js
         env:
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
 
