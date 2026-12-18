@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17T17:49:17.820Z",
+  "generated": "2026-12-18T04:45:37.045Z",
   "entries": {
     "https://curseforge.com/minecraft/data-packs/rpg-ish-hp-display-datapack": {
       "count": 84,
@@ -12,12 +12,12 @@
       "projectId": 1544555
     },
     "https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons": {
-      "count": 6904,
+      "count": 6908,
       "source": "curseforge-api",
       "projectId": 961882
     },
     "https://curseforge.com/minecraft/mc-mods/extra-video-settings": {
-      "count": 1657,
+      "count": 1661,
       "source": "curseforge-api",
       "projectId": 1474041
     },
@@ -34,12 +34,12 @@
       "source": "vscode-marketplace"
     },
     "https://curseforge.com/minecraft/mc-mods/arsenal-backpack": {
-      "count": 206,
+      "count": 207,
       "source": "curseforge-api",
       "projectId": 1564519
     },
     "https://curseforge.com/minecraft/mc-mods/gun-and-weapons": {
-      "count": 1763,
+      "count": 1766,
       "source": "curseforge-api",
       "projectId": 1620729
     }
