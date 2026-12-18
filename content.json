@@ -117,6 +117,10 @@
         "url": "https://github.com/hrmcngs"
       },
       {
+        "label": "YouTube",
+        "url": "https://youtube.com/@hrmcngs"
+      },
+      {
         "label": "Instagram (main)",
         "url": "https://instagram.com/hrmcngs"
       },
@@ -162,6 +166,13 @@
         "handle": "hrmcngs",
         "url": "https://github.com/hrmcngs",
         "color": "#7c6af7"
+      },
+      {
+        "platform": "youtube",
+        "label": "YouTube",
+        "handle": "@hrmcngs",
+        "url": "https://youtube.com/@hrmcngs",
+        "color": "#ff0033"
       },
       {
         "platform": "instagram (main)",
