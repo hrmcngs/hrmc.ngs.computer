@@ -6,7 +6,7 @@
 #   ./serve.sh 3000     → ポート番号を指定して起動
 #
 # 停止: Ctrl+C
-# CurseForge公式APIを使う場合は CURSEFORGE_API_KEY 環境変数を設定する。
+# CurseForge公式APIの高評価数を表示する場合は CURSEFORGE_API_KEY 環境変数を設定する。
 # DL数はサーバー経由で15秒ごとに再取得（キーなしではHTML/cfwidgetへフォールバック）。
 # --------------------------------------------------------------------------
 set -e

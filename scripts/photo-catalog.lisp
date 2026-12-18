@@ -120,6 +120,25 @@
 (defvar *download-lock* (sb-thread:make-mutex :name "live downloads"))
 (defvar *download-body* nil)
 (defvar *download-refreshed-at* nil)
+(defvar *stars-lock* (sb-thread:make-mutex :name "live stars"))
+(defvar *stars-body* nil)
+(defvar *stars-refreshed-at* nil)
+
+(defun live-stars-body ()
+  (sb-thread:with-mutex (*stars-lock*)
+    (when (or (null *stars-refreshed-at*)
+              (>= (- (get-internal-real-time) *stars-refreshed-at*)
+                  (* 15 internal-time-units-per-second)))
+      (setf *stars-body*
+        (handler-case
+          (let ((text (uiop:run-program
+                        (list "node" (namestring (merge-pathnames "scripts/live-stars.js" *photo-root*)))
+                        :output :string :error-output *error-output*)))
+            (read-json text)
+            text)
+          (error () (or *stars-body* "{\"entries\":{}}"))))
+      (setf *stars-refreshed-at* (get-internal-real-time)))
+    (sb-ext:string-to-octets *stars-body* :external-format :utf-8)))
 
 (defun live-download-body ()
   ;; Share one upstream refresh across all cards and browser tabs for 15 seconds.
@@ -159,6 +178,10 @@
                (unless head (write-sequence body stream))))
             ((equal url "/charts/downloads.json")
              (let ((body (live-download-body)))
+               (send-headers stream "200 OK" "application/json; charset=utf-8" (length body))
+               (unless head (write-sequence body stream))))
+            ((equal url "/charts/stars.json")
+             (let ((body (live-stars-body)))
                (send-headers stream "200 OK" "application/json; charset=utf-8" (length body))
                (unless head (write-sequence body stream))))
             (t (let ((file (local-file url)))

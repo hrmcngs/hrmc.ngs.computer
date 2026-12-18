@@ -67,6 +67,8 @@ Home／Photos のカラーテーマを開き、「この見た目のリンクを
 
 GitHub Actionsで15分ごとに実行します。GitHubのスター数とCurseForgeのFavorite（お気に入り数）は、公開ページから取得します。CurseForge公式APIの `thumbsUpCount` は別の指標なので使用しません。アクセス拒否や解析失敗時は確認済みのお気に入り数だけを維持し、旧形式の高評価数は引き継ぎません。ページからの自動取得はCurseForge側のアクセス制限により失敗する場合があります。`CURSEFORGE_API_KEY` は引き続きダウンロード数の取得に使用します。ブラウザは生成済みの `charts/stars.json` だけを読み込みます。Lispは生成時のみ動くため、閲覧者側に追加の実行負荷はかかりません。
 
+ローカル表示では `CURSEFORGE_API_KEY` を設定して `./serve.sh` を起動すると、CurseForge公式APIから高評価数（`thumbsUpCount`）を15秒間隔で取得して表示します。APIキーがない場合や取得に失敗した場合、CurseForgeの値は `—` と表示します。公開サイトはGitHub Pagesの静的配信のため、このライブ取得はローカル表示に限られます。
+
 検証: `sbcl --script scripts/test-gen-stars.lisp`、`sbcl --script scripts/test-build-seo.lisp`。
 
 ### 写真カタログとローカルサーバー
