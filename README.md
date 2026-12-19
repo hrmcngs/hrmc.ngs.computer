@@ -61,11 +61,11 @@ Home／Photos のカラーテーマを開き、「この見た目のリンクを
 
 コピーしたリンクでは、端末や開いた時期が違っても同じ見た目になるよう、表示中の明暗と季節を固定します。受け取る人の端末設定に合わせたい場合は `appearance=system`、季節を自動更新したい場合は `palette=seasonal` にして `season` を省略してください。現在のページ・アンカー・その他のパラメータは維持します。
 
-### スター数・高評価数の生成
+### スター数・お気に入り数の生成
 
-`node scripts/gen-stars.js`（または `sbcl --script scripts/gen-stars.lisp`）で `charts/stars.json` を更新します。SBCLとNode.js 20以上が必要です。GitHubのスター数は公開ページから、CurseForgeの高評価数（`thumbsUpCount`）は公式APIから取得します。CurseForgeの取得には `CURSEFORGE_API_KEY` が必要です。取得失敗時は同じ指標の保存値だけを引き継ぎ、旧形式のFavorite数は高評価数として扱いません。
+`node scripts/gen-stars.js`（または `sbcl --script scripts/gen-stars.lisp`）で `charts/stars.json` を更新します。SBCLとNode.js 20以上が必要です。GitHubのスター数とCurseForgeのFavorite数は公開ページから取得します。CurseForge公式APIの `thumbsUpCount` はFavorite数とは別の指標なので使いません。取得に失敗した場合は、同じ指標の保存値を維持します。
 
-GitHub Actionsの `update-charts.yml` が12時間ごとに取得し、変更があれば公開サイトを再デプロイします。ブラウザは生成済みの `charts/stars.json` を読み込みます。ローカル表示では `CURSEFORGE_API_KEY` を設定して `./serve.sh` を起動すると、公式APIから高評価数を15秒間隔で取得します。
+GitHub Actionsの `update-charts.yml` が12時間ごとに取得し、変更があれば公開サイトを再デプロイします。ブラウザは生成済みの `charts/stars.json` を読み込みます。ローカルサーバーではCurseForgeの公開ページを再取得し、取得できない場合は保存値を表示します。表示ラベルは「★」です。
 
 検証: `node --test scripts/test-gen-stars.js`、`sbcl --script scripts/test-gen-stars.lisp`、`node scripts/test-live-stars.cjs`。
 

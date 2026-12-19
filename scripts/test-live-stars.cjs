@@ -4,29 +4,24 @@ const { liveStars } = require('./live-stars');
 
 (async () => {
   const originalFetch = globalThis.fetch;
-  const originalKey = process.env.CURSEFORGE_API_KEY;
   try {
-    process.env.CURSEFORGE_API_KEY = 'test-key';
     globalThis.fetch = async (url, options) => {
-      assert.equal(options.headers['x-api-key'], 'test-key');
-      const slug = new URL(url).searchParams.get('slug');
-      return { ok: true, json: async () => ({ data: [
-        { slug: 'wrong-project', thumbsUpCount: 999 },
-        { slug, thumbsUpCount: 0 },
-      ] }) };
+      assert.equal(new URL(url).hostname, 'www.curseforge.com');
+      assert.equal(options.headers.Accept, 'text/html');
+      return { ok: true, text: async () => '<button title="Favorite (34)">34</button>' };
     };
     const live = await liveStars();
     const project = live.entries['https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons'];
-    assert.deepEqual(project, { count: 0, platform: 'CurseForge', metric: 'thumbsUpCount' });
+    assert.deepEqual(project, { count: 34, platform: 'CurseForge', metric: 'favorites' });
     assert.ok(Object.values(live.entries).some(entry => entry.platform === 'GitHub'));
 
-    delete process.env.CURSEFORGE_API_KEY;
-    const noKey = await liveStars();
-    assert.ok(Object.values(noKey.entries).every(entry => entry.platform === 'GitHub'));
-    console.log('PASS: live high ratings, exact slug, zero and missing key');
+    globalThis.fetch = async () => { throw new Error('offline'); };
+    const offline = await liveStars();
+    assert.equal(offline.entries['https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons'].count, 34);
+    assert.ok(Object.values(offline.entries).filter(entry => entry.platform === 'CurseForge')
+      .every(entry => entry.metric === 'favorites'));
+    console.log('PASS: live favorites and offline fallback');
   } finally {
     globalThis.fetch = originalFetch;
-    if (originalKey === undefined) delete process.env.CURSEFORGE_API_KEY;
-    else process.env.CURSEFORGE_API_KEY = originalKey;
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

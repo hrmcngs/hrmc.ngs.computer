@@ -48,10 +48,8 @@ jobs:
         env:
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
 
-      - name: Generate star and high rating counts
+      - name: Generate star and favorite counts
         run: node scripts/gen-stars.js
-        env:
-          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
 
       - name: Commit charts if changed
         id: commit

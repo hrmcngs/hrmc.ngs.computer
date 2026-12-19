@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { githubStarsFromHtml, fetchStars } = require('./gen-stars');
+const { githubStarsFromHtml, fetchStars, curseforgeFavoritesFromHtml } = require('./gen-stars');
 
 test('embedded repository counts include zero and exact large values', () => {
   for (const n of [0, 7, 12345]) {
@@ -39,24 +39,11 @@ test('GitHub fetch uses the public page without authorization or API', async () 
   finally { global.fetch = original; }
 });
 
-test('CurseForge high ratings come from the official API', async () => {
-  const originalFetch = global.fetch;
-  const originalKey = process.env.CURSEFORGE_API_KEY;
-  process.env.CURSEFORGE_API_KEY = 'test-key';
-  global.fetch = async (url, options) => {
-    assert.equal(new URL(url).searchParams.get('slug'), 'test-mod');
-    assert.equal(options.headers['x-api-key'], 'test-key');
-    return { ok: true, json: async () => ({ data: [
-      { slug: 'wrong-mod', thumbsUpCount: 99 },
-      { slug: 'test-mod', thumbsUpCount: 0 },
-    ] }) };
-  };
-  try {
-    assert.deepEqual(await fetchStars('https://curseforge.com/minecraft/mc-mods/test-mod'),
-      { count: 0, platform: 'CurseForge', metric: 'thumbsUpCount' });
-  } finally {
-    global.fetch = originalFetch;
-    if (originalKey === undefined) delete process.env.CURSEFORGE_API_KEY;
-    else process.env.CURSEFORGE_API_KEY = originalKey;
-  }
+test('CurseForge favorites use the Favorite tooltip, not thumbs-up counts', () => {
+  assert.equal(curseforgeFavoritesFromHtml('<button title="Favorite (32)">32</button>'), 32);
+  assert.equal(curseforgeFavoritesFromHtml('<button aria-label="Favorite (10)">10</button>'), 10);
+  assert.equal(curseforgeFavoritesFromHtml('<button data-tooltip-content="Favorite (0)">0</button>'), 0);
+  assert.equal(curseforgeFavoritesFromHtml('<button title="Favorite (1,234)">1.2K</button>'), 1234);
+  assert.equal(curseforgeFavoritesFromHtml('{"thumbsUpCount":0}'), null);
+  assert.equal(curseforgeFavoritesFromHtml('<h1>Just a moment...</h1>'), null);
 });

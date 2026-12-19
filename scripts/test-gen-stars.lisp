@@ -16,7 +16,6 @@
   (assert (equal (json-text merged) "{\"a\":{\"count\":0},\"b\":{\"count\":3}}")))
 (format t "Star aggregation tests passed.~%")
 
-;; Old Favorite counts must never be reused as high ratings.
+;; Old thumbs-up counts must never be reused as Favorite counts.
 (assert (not (star-count-p (read-json "{\"platform\":\"CurseForge\",\"count\":0}"))))
-(assert (not (star-count-p (read-json "{\"platform\":\"CurseForge\",\"metric\":\"favorites\",\"count\":0}"))))
-(assert (star-count-p (read-json "{\"platform\":\"CurseForge\",\"metric\":\"thumbsUpCount\",\"count\":0}")))
+(assert (star-count-p (read-json "{\"platform\":\"CurseForge\",\"metric\":\"favorites\",\"count\":0}")))

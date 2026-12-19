@@ -499,7 +499,7 @@ async function getStarCount(link) {
       }).catch(() => lastStarEntries);
   }
   const entry = (await generatedStars)?.[link.url];
-  if (link.platform === 'CurseForge' && entry?.metric !== 'thumbsUpCount') return null;
+  if (link.platform === 'CurseForge' && entry?.metric !== 'favorites') return null;
   const saved = entry?.count;
   return Number.isSafeInteger(saved) && saved >= 0 ? saved : null;
 }

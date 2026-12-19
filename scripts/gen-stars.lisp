@@ -39,7 +39,7 @@
   (let ((n (and (hash-table-p entry) (gethash "count" entry))))
     (and (hash-table-p entry)
          (or (not (equal (gethash "platform" entry) "CurseForge"))
-             (equal (gethash "metric" entry) "thumbsUpCount"))
+             (equal (gethash "metric" entry) "favorites"))
          (consp n) (eq (first n) :number)
          (let ((text (second n)))
            (and (plusp (length text)) (every #'digit-char-p text)
