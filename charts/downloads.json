@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-19T16:48:05.261Z",
+  "generated": "2026-12-20T04:26:55.055Z",
   "entries": {
     "https://curseforge.com/minecraft/data-packs/rpg-ish-hp-display-datapack": {
-      "count": 84,
+      "count": 85,
       "source": "curseforge-api",
       "projectId": 1492629
     },
@@ -12,18 +12,18 @@
       "projectId": 1544555
     },
     "https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons": {
-      "count": 6917,
+      "count": 6922,
       "source": "curseforge-api",
       "projectId": 961882
     },
     "https://curseforge.com/minecraft/mc-mods/extra-video-settings": {
-      "count": 1671,
+      "count": 1672,
       "source": "curseforge-api",
       "projectId": 1474041
     },
     "https://marketplace.visualstudio.com/items?itemName=MC-Mod-Utility.mc-mod-utility": {
-      "count": 1008,
-      "installs": 603,
+      "count": 1009,
+      "installs": 604,
       "icon": "https://MC-Mod-Utility.gallerycdn.vsassets.io/extensions/mc-mod-utility/mc-mod-utility/0.3.23/1795575801028/Microsoft.VisualStudio.Services.Icons.Default",
       "source": "vscode-marketplace"
     },
@@ -39,7 +39,7 @@
       "projectId": 1564519
     },
     "https://curseforge.com/minecraft/mc-mods/gun-and-weapons": {
-      "count": 1772,
+      "count": 1775,
       "source": "curseforge-api",
       "projectId": 1620729
     }
