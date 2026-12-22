@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-21T20:56:52.711Z",
+  "generated": "2026-12-22T06:09:12.075Z",
   "entries": {
     "https://curseforge.com/minecraft/data-packs/rpg-ish-hp-display-datapack": {
-      "count": 85,
+      "count": 86,
       "source": "curseforge-api",
       "projectId": 1492629
     },
@@ -17,12 +17,12 @@
       "projectId": 961882
     },
     "https://curseforge.com/minecraft/mc-mods/extra-video-settings": {
-      "count": 1679,
+      "count": 1684,
       "source": "curseforge-api",
       "projectId": 1474041
     },
     "https://marketplace.visualstudio.com/items?itemName=MC-Mod-Utility.mc-mod-utility": {
-      "count": 1010,
+      "count": 1011,
       "installs": 604,
       "icon": "https://MC-Mod-Utility.gallerycdn.vsassets.io/extensions/mc-mod-utility/mc-mod-utility/0.3.23/1795575801028/Microsoft.VisualStudio.Services.Icons.Default",
       "source": "vscode-marketplace"
@@ -39,7 +39,7 @@
       "projectId": 1564519
     },
     "https://curseforge.com/minecraft/mc-mods/gun-and-weapons": {
-      "count": 1787,
+      "count": 1789,
       "source": "curseforge-api",
       "projectId": 1620729
     }
