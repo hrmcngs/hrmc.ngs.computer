@@ -278,7 +278,14 @@
     "codeBlock": "const log = {\n  birth:                  20100526,\n  kindergarten:           201404,\n  elementarySchool:       201704,\n  juniorHighSchool:       202304,\n  sakuramachiHighSchool:  202604,\n};"
   },
   "works": [
-
+    {
+      "icon": "⚔️",
+      "title": "MAW A-Life Addon",
+      "desc": "属性武器を持つ旅の剣士を追加するMinecraft Mod。",
+      "url": "https://curseforge.com/minecraft/mc-mods/maw-a-life-addon",
+      "color": "#a78bfa",
+      "tags": ["Minecraft", "Mod", "Java","Lisp"]
+    },
     {
       "icon": "https://hrmc.ngs.computer/image/work-icons/four-primitives.png",
       "title": "The-four-primitives-and-Weapons",
@@ -352,6 +359,13 @@
     }
   ],
   "stats": [
+    {
+      "title": "MAW A-Life Addon",
+      "color": "#3bc1c5",
+      "links": [
+        "https://curseforge.com/minecraft/mc-mods/maw-a-life-addon"
+      ]
+    },
     {
       "title": "RPGish-HPDisplay",
       "color": "#3ecfcf",
