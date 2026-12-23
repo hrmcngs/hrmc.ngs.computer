@@ -1,1 +1,80 @@
-{"generated":"2026-12-19T03:40:49Z","entries":{"https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons":{"count":34,"platform":"CurseForge","metric":"favorites"},"https://github.com/hrmcngs/The-four-primitives-and-Weapons":{"count":7,"platform":"GitHub","metric":"stars"},"https://curseforge.com/minecraft/mc-mods/extra-video-settings":{"count":2,"platform":"CurseForge","metric":"favorites"},"https://github.com/hrmcngs/extra_video_settings":{"count":3,"platform":"GitHub","metric":"stars"},"https://github.com/hrmcngs/github-stats-charts":{"count":0,"platform":"GitHub","metric":"stars"},"https://curseforge.com/minecraft/mc-mods/arsenal-backpack":{"count":1,"platform":"CurseForge","metric":"favorites"},"https://curseforge.com/minecraft/mc-mods/gun-and-weapons":{"count":19,"platform":"CurseForge","metric":"favorites"},"https://github.com/hrmcngs/RPGish-HPDisplay":{"count":2,"platform":"GitHub","metric":"stars"},"https://curseforge.com/minecraft/data-packs/rpg-ish-hp-display-datapack":{"count":0,"platform":"CurseForge","metric":"favorites"},"https://curseforge.com/minecraft/mc-mods/rpgish-hpdisplay-mod":{"count":0,"platform":"CurseForge","metric":"favorites"},"https://github.com/hrmcngs/MC-Mod-Utility":{"count":2,"platform":"GitHub","metric":"stars"},"https://github.com/hrmcngs/toritsu-ai-vscode":{"count":0,"platform":"GitHub","metric":"stars"},"https://github.com/hrmcngs/Backpack-Arsenal":{"count":0,"platform":"GitHub","metric":"stars"},"https://github.com/hrmcngs/gun_and_weapon":{"count":0,"platform":"GitHub","metric":"stars"}}}
+{
+  "generated": "2026-12-23T15:29:05.667Z",
+  "entries": {
+    "https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons": {
+      "count": 34,
+      "platform": "CurseForge",
+      "metric": "favorites"
+    },
+    "https://github.com/hrmcngs/The-four-primitives-and-Weapons": {
+      "count": 7,
+      "platform": "GitHub",
+      "metric": "stars"
+    },
+    "https://curseforge.com/minecraft/mc-mods/extra-video-settings": {
+      "count": 2,
+      "platform": "CurseForge",
+      "metric": "favorites"
+    },
+    "https://github.com/hrmcngs/extra_video_settings": {
+      "count": 3,
+      "platform": "GitHub",
+      "metric": "stars"
+    },
+    "https://github.com/hrmcngs/github-stats-charts": {
+      "count": 0,
+      "platform": "GitHub",
+      "metric": "stars"
+    },
+    "https://curseforge.com/minecraft/mc-mods/arsenal-backpack": {
+      "count": 1,
+      "platform": "CurseForge",
+      "metric": "favorites"
+    },
+    "https://curseforge.com/minecraft/mc-mods/gun-and-weapons": {
+      "count": 19,
+      "platform": "CurseForge",
+      "metric": "favorites"
+    },
+    "https://github.com/hrmcngs/RPGish-HPDisplay": {
+      "count": 2,
+      "platform": "GitHub",
+      "metric": "stars"
+    },
+    "https://curseforge.com/minecraft/data-packs/rpg-ish-hp-display-datapack": {
+      "count": 0,
+      "platform": "CurseForge",
+      "metric": "favorites"
+    },
+    "https://curseforge.com/minecraft/mc-mods/rpgish-hpdisplay-mod": {
+      "count": 0,
+      "platform": "CurseForge",
+      "metric": "favorites"
+    },
+    "https://github.com/hrmcngs/MC-Mod-Utility": {
+      "count": 2,
+      "platform": "GitHub",
+      "metric": "stars"
+    },
+    "https://github.com/hrmcngs/toritsu-ai-vscode": {
+      "count": 0,
+      "platform": "GitHub",
+      "metric": "stars"
+    },
+    "https://github.com/hrmcngs/Backpack-Arsenal": {
+      "count": 0,
+      "platform": "GitHub",
+      "metric": "stars"
+    },
+    "https://github.com/hrmcngs/gun_and_weapon": {
+      "count": 0,
+      "platform": "GitHub",
+      "metric": "stars"
+    },
+    "https://github.com/hrmcngs/The-four-primitives-and-Weapons-addon-ALife": {
+      "count": 0,
+      "platform": "GitHub",
+      "metric": "stars"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23T05:30:48.484Z",
+  "generated": "2026-12-23T15:29:05.673Z",
   "entries": {
     "https://curseforge.com/minecraft/data-packs/rpg-ish-hp-display-datapack": {
       "count": 86,
@@ -42,6 +42,11 @@
       "count": 1794,
       "source": "curseforge-api",
       "projectId": 1620729
+    },
+    "https://curseforge.com/minecraft/mc-mods/maw-a-life-addon": {
+      "count": 6,
+      "source": "cfwidget",
+      "projectId": 1886964
     }
   }
 }
