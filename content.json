@@ -279,15 +279,6 @@
   },
   "works": [
     {
-      "icon": "/image/work-icons/maw-a-life-addon.png",
-      "title": "MAW A-Life Addon",
-      "desc": "属性武器を持つ旅の剣士を追加するMinecraft Mod。",
-      "url": "https://curseforge.com/minecraft/mc-mods/maw-a-life-addon",
-      "links": ["https://github.com/hrmcngs/The-four-primitives-and-Weapons-addon-ALife"],
-      "color": "#a78bfa",
-      "tags": ["Minecraft", "Mod", "Java","Lisp"]
-    },
-    {
       "icon": "https://hrmc.ngs.computer/image/work-icons/four-primitives.png",
       "title": "The-four-primitives-and-Weapons",
       "desc": "4つの基本動作と武器スキルを組み合わせて戦うMinecraft Mod。",
@@ -345,6 +336,15 @@
       "url": "https://curseforge.com/minecraft/mc-mods/gun-and-weapons",
       "color": "#00004d",
       "tags": ["Minecraft", "Mod", "Java"]
+    },
+    {
+      "icon": "/image/work-icons/maw-a-life-addon.png",
+      "title": "MAW A-Life Addon",
+      "desc": "属性武器を持つ旅の剣士を追加するMinecraft Mod。",
+      "url": "https://curseforge.com/minecraft/mc-mods/maw-a-life-addon",
+      "links": ["https://github.com/hrmcngs/The-four-primitives-and-Weapons-addon-ALife"],
+      "color": "#a78bfa",
+      "tags": ["Minecraft", "Mod", "Java","Lisp"]
     },
     {
       "icon": "https://raw.githubusercontent.com/hrmcngs/RPGish-HPDisplay/1.20.1/RPGish-HPDisplay-datapack/pack.png",
