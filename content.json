@@ -279,7 +279,7 @@
   },
   "works": [
     {
-      "icon": "image/work-icons/maw-a-life-addon.png",
+      "icon": "/image/work-icons/maw-a-life-addon.png",
       "title": "MAW A-Life Addon",
       "desc": "属性武器を持つ旅の剣士を追加するMinecraft Mod。",
       "url": "https://curseforge.com/minecraft/mc-mods/maw-a-life-addon",
