@@ -1,6 +1,11 @@
 {
-  "generated": "2026-12-23T15:29:05.673Z",
+  "generated": "2026-12-23T18:51:46.995Z",
   "entries": {
+    "https://curseforge.com/minecraft/mc-mods/maw-a-life-addon": {
+      "count": 6,
+      "source": "curseforge-api",
+      "projectId": 1886964
+    },
     "https://curseforge.com/minecraft/data-packs/rpg-ish-hp-display-datapack": {
       "count": 86,
       "source": "curseforge-api",
@@ -12,41 +17,36 @@
       "projectId": 1544555
     },
     "https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons": {
-      "count": 6943,
+      "count": 6944,
       "source": "curseforge-api",
       "projectId": 961882
     },
     "https://curseforge.com/minecraft/mc-mods/extra-video-settings": {
-      "count": 1690,
+      "count": 1691,
       "source": "curseforge-api",
       "projectId": 1474041
     },
     "https://marketplace.visualstudio.com/items?itemName=MC-Mod-Utility.mc-mod-utility": {
-      "count": 1013,
+      "count": 1014,
       "installs": 604,
       "icon": "https://MC-Mod-Utility.gallerycdn.vsassets.io/extensions/mc-mod-utility/mc-mod-utility/0.3.23/1795575801028/Microsoft.VisualStudio.Services.Icons.Default",
       "source": "vscode-marketplace"
     },
     "https://marketplace.visualstudio.com/items?itemName=hrmcngs.toritsu-ai": {
-      "count": 788,
+      "count": 789,
       "installs": 11,
       "icon": "https://hrmcngs.gallerycdn.vsassets.io/extensions/hrmcngs/toritsu-ai/0.12.19/1791900190973/Microsoft.VisualStudio.Services.Icons.Default",
       "source": "vscode-marketplace"
     },
     "https://curseforge.com/minecraft/mc-mods/arsenal-backpack": {
-      "count": 209,
+      "count": 211,
       "source": "curseforge-api",
       "projectId": 1564519
     },
     "https://curseforge.com/minecraft/mc-mods/gun-and-weapons": {
-      "count": 1794,
+      "count": 1795,
       "source": "curseforge-api",
       "projectId": 1620729
-    },
-    "https://curseforge.com/minecraft/mc-mods/maw-a-life-addon": {
-      "count": 6,
-      "source": "cfwidget",
-      "projectId": 1886964
     }
   }
 }
