@@ -19,3 +19,9 @@
 ;; Old thumbs-up counts must never be reused as Favorite counts.
 (assert (not (star-count-p (read-json "{\"platform\":\"CurseForge\",\"count\":0}"))))
 (assert (star-count-p (read-json "{\"platform\":\"CurseForge\",\"metric\":\"favorites\",\"count\":0}")))
+
+(let* ((data (read-json "{\"entries\":{\"project\":{\"count\":12345}}}"))
+       (formatted (pretty-json-text data)))
+  (assert (search (format nil "~%  \"entries\": {~%    \"project\": {") formatted))
+  (assert (search "\"count\": 12345" formatted))
+  (assert (equal (json-text (read-json formatted)) (json-text data))))

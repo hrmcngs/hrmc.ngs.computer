@@ -53,23 +53,59 @@
         (cond ((star-count-p new) (setf (gethash url entries) new))
               ((star-count-p old) (setf (gethash url entries) old)))))))
 
+(defun pretty-json-text (value)
+  "Write JSON with two-space indentation while preserving validated number literals."
+  (with-output-to-string (out)
+    (labels ((indent (depth)
+               (dotimes (i (* 2 depth)) (write-char #\Space out)))
+             (emit (item depth)
+               (typecase item
+                 (hash-table
+                  (write-char #\{ out)
+                  (let ((first t))
+                    (maphash (lambda (key val)
+                               (if first (setf first nil) (write-char #\, out))
+                               (terpri out)
+                               (indent (1+ depth))
+                               (write-string (json-text key) out)
+                               (write-string ": " out)
+                               (emit val (1+ depth))) item)
+                    (unless first (terpri out) (indent depth)))
+                  (write-char #\} out))
+                 (string (write-string (json-text item) out))
+                 (vector
+                  (write-char #\[ out)
+                  (loop for val across item for i from 0 do
+                    (unless (zerop i) (write-char #\, out))
+                    (terpri out)
+                    (indent (1+ depth))
+                    (emit val (1+ depth)))
+                  (unless (zerop (length item)) (terpri out) (indent depth))
+                  (write-char #\] out))
+                 (otherwise (write-string (json-text item) out)))))
+      (emit value 0))))
+
 (defun generate-stars ()
   (let* ((output (merge-pathnames "charts/stars.json" *stars-root*))
          (content (read-json (uiop:read-file-string (merge-pathnames "content.json" *stars-root*))))
-         (previous (handler-case (read-json (uiop:read-file-string output))
+         (previous-text (when (probe-file output) (uiop:read-file-string output)))
+         (previous (handler-case (read-json previous-text)
                      (error () (object "entries" (make-hash-table :test 'equal)))))
          (urls (collect-star-urls content))
          (live (read-json (uiop:run-program
                  (append (list "node" (namestring (merge-pathnames "scripts/gen-stars.js" *stars-root*)) "--fetch") urls)
                  :output :string :error-output *error-output*)))
          (entries (merge-star-entries urls live (gethash "entries" previous)))
-         (encoded (json-text entries)))
-    (unless (and (probe-file output) (equal encoded (json-text (gethash "entries" previous))))
-      (multiple-value-bind (sec min hour day month year) (decode-universal-time (get-universal-time) 0)
-        (with-open-file (out output :direction :output :if-exists :supersede :external-format :utf-8)
-          ;; Numeric literals were validated by read-json; preserve them on output.
-          (write-line (json-text (object "generated"
-            (format nil "~4,'0D-~2,'0D-~2,'0DT~2,'0D:~2,'0D:~2,'0DZ" year month day hour min sec)
-            "entries" entries)) out))))))
+         (unchanged (and (gethash "entries" previous)
+                         (equal (json-text entries) (json-text (gethash "entries" previous))))))
+    (multiple-value-bind (sec min hour day month year) (decode-universal-time (get-universal-time) 0)
+      (let* ((generated (if unchanged (gethash "generated" previous)
+                            (format nil "~4,'0D-~2,'0D-~2,'0DT~2,'0D:~2,'0D:~2,'0DZ" year month day hour min sec)))
+             (formatted (concatenate 'string
+                (pretty-json-text (object "generated" generated "entries" entries))
+                (string #\Newline))))
+        (unless (equal previous-text formatted)
+          (with-open-file (out output :direction :output :if-exists :supersede :external-format :utf-8)
+            (write-string formatted out)))))))
 
 (unless (member :stars-test *features*) (generate-stars))
