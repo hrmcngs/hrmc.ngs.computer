@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-30T05:43:13.141Z",
+  "generated": "2026-12-30T19:16:02.961Z",
   "entries": {
     "https://curseforge.com/minecraft/mc-mods/maw-a-life-addon": {
       "count": 9,
@@ -17,17 +17,17 @@
       "projectId": 1544555
     },
     "https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons": {
-      "count": 6981,
+      "count": 6984,
       "source": "curseforge-api",
       "projectId": 961882
     },
     "https://curseforge.com/minecraft/mc-mods/extra-video-settings": {
-      "count": 1766,
+      "count": 1769,
       "source": "curseforge-api",
       "projectId": 1474041
     },
     "https://marketplace.visualstudio.com/items?itemName=MC-Mod-Utility.mc-mod-utility": {
-      "count": 1022,
+      "count": 1023,
       "installs": 607,
       "icon": "https://MC-Mod-Utility.gallerycdn.vsassets.io/extensions/mc-mod-utility/mc-mod-utility/0.3.23/1795575801028/Microsoft.VisualStudio.Services.Icons.Default",
       "source": "vscode-marketplace"
@@ -44,7 +44,7 @@
       "projectId": 1564519
     },
     "https://curseforge.com/minecraft/mc-mods/gun-and-weapons": {
-      "count": 1830,
+      "count": 1832,
       "source": "curseforge-api",
       "projectId": 1620729
     }
