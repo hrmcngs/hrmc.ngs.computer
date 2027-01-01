@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-31T19:43:40.847Z",
+  "generated": "2027-01-01T19:38:46.325Z",
   "entries": {
     "https://curseforge.com/minecraft/mc-mods/maw-a-life-addon": {
       "count": 9,
@@ -17,12 +17,12 @@
       "projectId": 1544555
     },
     "https://curseforge.com/minecraft/mc-mods/the-four-primitives-and-weapons": {
-      "count": 6988,
+      "count": 6990,
       "source": "curseforge-api",
       "projectId": 961882
     },
     "https://curseforge.com/minecraft/mc-mods/extra-video-settings": {
-      "count": 1779,
+      "count": 1780,
       "source": "curseforge-api",
       "projectId": 1474041
     },
@@ -33,18 +33,18 @@
       "source": "vscode-marketplace"
     },
     "https://marketplace.visualstudio.com/items?itemName=hrmcngs.toritsu-ai": {
-      "count": 800,
+      "count": 801,
       "installs": 12,
       "icon": "https://hrmcngs.gallerycdn.vsassets.io/extensions/hrmcngs/toritsu-ai/0.12.19/1791900190973/Microsoft.VisualStudio.Services.Icons.Default",
       "source": "vscode-marketplace"
     },
     "https://curseforge.com/minecraft/mc-mods/arsenal-backpack": {
-      "count": 212,
+      "count": 213,
       "source": "curseforge-api",
       "projectId": 1564519
     },
     "https://curseforge.com/minecraft/mc-mods/gun-and-weapons": {
-      "count": 1836,
+      "count": 1838,
       "source": "curseforge-api",
       "projectId": 1620729
     }
