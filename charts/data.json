@@ -1952,11 +1952,16 @@
         "date": "2027-01-01",
         "count": 7,
         "level": 1
+      },
+      {
+        "date": "2027-01-02",
+        "count": 0,
+        "level": 0
       }
     ],
     "total": 5101
   },
   "season": "winter",
   "weather": "clear",
-  "generatedAt": "2027-01-01T19:38:46.259Z"
+  "generatedAt": "2027-01-02T05:34:44.122Z"
 }
